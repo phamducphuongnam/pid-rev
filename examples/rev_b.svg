@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.line{fill:none;stroke:#111;stroke-width:3}.thin{fill:none;stroke:#111;stroke-width:1.6}.item,.valve{fill:#fff;stroke:#111;stroke-width:2.4;stroke-linejoin:round}.valve.shut{fill:#111}</style><rect width="100%" height="100%" fill="#fff"/>
+<path d="M1200 575 L1350 575" class="line"/>
+<path d="M1350 645 L1200 645" class="line"/>
+<path d="M1130 545 L1130 440 L860 440" class="line"/>
+<path d="M860 740 L1130 740 L1130 675" class="line"/>
+<path d="M400 575 L250 575" class="line"/>
+<path d="M250 645 L400 645" class="line"/>
+<path d="M470 545 L470 440 L740 440" class="line"/>
+<path d="M740 740 L470 740 L470 675" class="line"/>
+<path d="M1022 130 L1250 130" class="line"/>
+<path d="M800 220 L800 185 L1000 185 L1000 152" class="line"/>
+<rect x="740" y="220" width="120" height="560" rx="40" class="item"/>
+<path d="M740 290 H860" class="thin"/>
+<path d="M740 335 H860" class="thin"/>
+<path d="M740 380 H860" class="thin"/>
+<path d="M740 425 H860" class="thin"/>
+<path d="M740 470 H860" class="thin"/>
+<path d="M740 515 H860" class="thin"/>
+<path d="M740 560 H860" class="thin"/>
+<path d="M740 605 H860" class="thin"/>
+<path d="M740 650 H860" class="thin"/>
+<path d="M740 695 H860" class="thin"/>
+<rect x="752" y="481" width="96" height="38" fill="#fff"/>
+<text x="800" y="507" font-size="20" text-anchor="middle">C-101</text>
+<path d="M1000 152 L1007 168 L993 168 z" fill="#111"/>
+<text x="890" y="175" font-size="15" text-anchor="middle">6&quot;-P5</text>
+<path d="M1000 130 l22 -13 v26 z M1000 130 l-13 22 h26 z" class="valve"/><path d="M1000 130 v-12 l7 -4 l-14 -6 l14 -6 l-7 -5" class="thin"/>
+<text x="1000" y="74" font-size="17" text-anchor="middle">PSV-101</text>
+<path d="M1250 130 L1234 123 L1234 137 z" fill="#111"/>
+<text x="1130" y="120" font-size="15" text-anchor="middle">8&quot;-F1</text>
+<path d="M1250 110 H1440 L1460 130 L1440 150 H1250 z" class="item"/>
+<text x="1355" y="136" font-size="15" text-anchor="middle">FLARE</text>
+<path d="M860 300 H924" class="thin" stroke-dasharray="6 5"/><circle cx="950" cy="300" r="26" class="item"/>
+<text x="950" y="296" font-size="15" text-anchor="middle">PT</text>
+<text x="950" y="313" font-size="15" text-anchor="middle">101</text>
+<rect x="400" y="545" width="140" height="130" rx="14" class="item"/>
+<path d="M426 545 V675" class="thin"/>
+<path d="M514 545 V675" class="thin"/>
+<rect x="422" y="591" width="96" height="38" fill="#fff"/>
+<text x="470" y="617" font-size="20" text-anchor="middle">E-101A</text>
+<path d="M470 675 L477 691 L463 691 z" fill="#111"/>
+<text x="600" y="712" font-size="15" text-anchor="middle">6&quot;-P1</text>
+<path d="M740 440 L724 433 L724 447 z" fill="#111"/>
+<text x="600" y="412" font-size="15" text-anchor="middle">6&quot;-P2</text>
+<rect x="580" y="737" width="40" height="6" fill="#fff"/>
+<path d="M580 727 v26 L620 727 v26 z" class="valve"/>
+<circle cx="600" cy="740" r="8" class="valve"/>
+<rect x="580" y="437" width="40" height="6" fill="#fff"/>
+<path d="M580 427 v26 L620 427 v26 z" class="valve"/>
+<circle cx="600" cy="440" r="8" class="valve"/>
+<path d="M40 625 H230 L250 645 L230 665 H40 z" class="item"/>
+<text x="145" y="651" font-size="15" text-anchor="middle">HOT WATER SUPPLY</text>
+<path d="M400 645 L384 638 L384 652 z" fill="#111"/>
+<text x="290" y="683" font-size="15" text-anchor="middle">4&quot;-W1</text>
+<rect x="270" y="642" width="40" height="6" fill="#fff"/>
+<path d="M270 632 v26 L310 632 v26 z" class="valve"/>
+<path d="M250 555 H60 L40 575 L60 595 H250 z" class="item"/>
+<text x="145" y="581" font-size="15" text-anchor="middle">HOT WATER RETURN</text>
+<path d="M250 575 L266 582 L266 568 z" fill="#111"/>
+<text x="290" y="551" font-size="15" text-anchor="middle">4&quot;-W2</text>
+<rect x="270" y="572" width="40" height="6" fill="#fff"/>
+<path d="M270 562 v26 L310 562 v26 z" class="valve"/>
+<rect x="1060" y="545" width="140" height="130" rx="14" class="item"/>
+<path d="M1086 545 V675" class="thin"/>
+<path d="M1174 545 V675" class="thin"/>
+<rect x="1082" y="591" width="96" height="38" fill="#fff"/>
+<text x="1130" y="617" font-size="20" text-anchor="middle">E-101B</text>
+<path d="M1130 675 L1137 691 L1123 691 z" fill="#111"/>
+<text x="1000" y="712" font-size="15" text-anchor="middle">6&quot;-P3</text>
+<path d="M860 440 L876 447 L876 433 z" fill="#111"/>
+<text x="1000" y="412" font-size="15" text-anchor="middle">6&quot;-P4</text>
+<rect x="980" y="737" width="40" height="6" fill="#fff"/>
+<path d="M980 727 v26 L1020 727 v26 z" class="valve shut"/>
+<circle cx="1000" cy="740" r="8" class="valve shut"/>
+<text x="1000" y="776" font-size="15" text-anchor="middle">NC</text>
+<rect x="980" y="437" width="40" height="6" fill="#fff"/>
+<path d="M980 427 v26 L1020 427 v26 z" class="valve shut"/>
+<circle cx="1000" cy="440" r="8" class="valve shut"/>
+<text x="1000" y="476" font-size="15" text-anchor="middle">NC</text>
+<path d="M1560 625 H1370 L1350 645 L1370 665 H1560 z" class="item"/>
+<text x="1455" y="651" font-size="15" text-anchor="middle">HOT WATER SUPPLY</text>
+<path d="M1200 645 L1216 652 L1216 638 z" fill="#111"/>
+<text x="1310" y="683" font-size="15" text-anchor="middle">4&quot;-W3</text>
+<rect x="1290" y="642" width="40" height="6" fill="#fff"/>
+<path d="M1290 632 v26 L1330 632 v26 z" class="valve"/>
+<path d="M1350 555 H1540 L1560 575 L1540 595 H1350 z" class="item"/>
+<text x="1455" y="581" font-size="15" text-anchor="middle">HOT WATER RETURN</text>
+<path d="M1350 575 L1334 568 L1334 582 z" fill="#111"/>
+<text x="1310" y="551" font-size="15" text-anchor="middle">4&quot;-W4</text>
+<rect x="1290" y="572" width="40" height="6" fill="#fff"/>
+<path d="M1290 562 v26 L1330 562 v26 z" class="valve"/>
+<path d="M20 20 H1580 V980 H20 z M1080 860 H1580 M1080 860 V980 M1080 900 H1580 M1080 940 H1580 M1440 900 V980" class="thin"/>
+<text x="1095" y="887" font-size="20" text-anchor="start">COLUMN WITH TWO REBOILERS</text>
+<text x="1095" y="927" font-size="16" text-anchor="start">SIMULATED EXAMPLE, NOT A REAL PLANT</text>
+<text x="1455" y="927" font-size="18" text-anchor="start">REV  B</text>
+<text x="1095" y="967" font-size="18" text-anchor="start">DRAWING  PID-900</text>
+<text x="1455" y="967" font-size="16" text-anchor="start">SHEET 1/1</text>
+</svg>

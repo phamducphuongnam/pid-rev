@@ -1,0 +1,1063 @@
+{
+ "schema_version": "1.0",
+ "generator": "examples/make_example.py",
+ "generated_at": "2026-12-24T00:00:00Z",
+ "plant": {
+  "id": "example",
+  "name": "Simulated example",
+  "source_file": "none",
+  "sheets": [
+   "SHEET:PID-900"
+  ]
+ },
+ "nodes": [
+  {
+   "id": "SHEET:PID-900",
+   "type": "Sheet",
+   "tag": null,
+   "kind": null,
+   "provenance": [],
+   "attributes": {
+    "page": 1,
+    "drawing_number": "PID-900",
+    "title": "Column with two reboilers",
+    "revision": "B",
+    "issue_status": "SIMULATED EXAMPLE, NOT A REAL PLANT"
+   },
+   "label": "SHEET:PID-900"
+  },
+  {
+   "id": "C-101",
+   "type": "Equipment",
+   "tag": "C-101",
+   "kind": "column",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.4625,
+      0.22,
+      0.5375,
+      0.78
+     ]
+    }
+   ],
+   "label": "C-101"
+  },
+  {
+   "id": "P5.1",
+   "type": "PipeSegment",
+   "tag": "6\"-P5",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P5",
+    "line_number": "6\"-P5",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P5"
+  },
+  {
+   "id": "PSV-101",
+   "type": "Component",
+   "tag": "PSV-101",
+   "kind": "relief_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.6112,
+      0.084,
+      0.6412,
+      0.156
+     ]
+    }
+   ],
+   "label": "PSV-101"
+  },
+  {
+   "id": "F1.1",
+   "type": "PipeSegment",
+   "tag": "8\"-F1",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "F1",
+    "line_number": "8\"-F1",
+    "service": "flare"
+   },
+   "provenance": [],
+   "label": "8\"-F1"
+  },
+  {
+   "id": "FLARE",
+   "type": "Boundary",
+   "tag": null,
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "direction": "sink"
+   },
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.7812,
+      0.11,
+      0.9125,
+      0.15
+     ]
+    }
+   ],
+   "label": "FLARE"
+  },
+  {
+   "id": "PT-101",
+   "type": "Instrument",
+   "tag": "PT-101",
+   "kind": "transmitter",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.5775,
+      0.274,
+      0.61,
+      0.326
+     ]
+    }
+   ],
+   "label": "PT-101"
+  },
+  {
+   "id": "E-101A",
+   "type": "Equipment",
+   "tag": "E-101A",
+   "kind": "heat_exchanger",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.25,
+      0.545,
+      0.3375,
+      0.675
+     ]
+    }
+   ],
+   "label": "E-101A"
+  },
+  {
+   "id": "P1.1",
+   "type": "PipeSegment",
+   "tag": "6\"-P1",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P1",
+    "line_number": "6\"-P1",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P1"
+  },
+  {
+   "id": "P1.2",
+   "type": "PipeSegment",
+   "tag": "6\"-P1",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P1",
+    "line_number": "6\"-P1",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P1"
+  },
+  {
+   "id": "P2.1",
+   "type": "PipeSegment",
+   "tag": "6\"-P2",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P2",
+    "line_number": "6\"-P2",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P2"
+  },
+  {
+   "id": "P2.2",
+   "type": "PipeSegment",
+   "tag": "6\"-P2",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P2",
+    "line_number": "6\"-P2",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P2"
+  },
+  {
+   "id": "V1",
+   "type": "Component",
+   "tag": null,
+   "kind": "ball_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.36,
+      0.724,
+      0.39,
+      0.756
+     ]
+    }
+   ],
+   "label": "V1"
+  },
+  {
+   "id": "V2",
+   "type": "Component",
+   "tag": null,
+   "kind": "ball_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.36,
+      0.424,
+      0.39,
+      0.456
+     ]
+    }
+   ],
+   "label": "V2"
+  },
+  {
+   "id": "HOT WATER SUPPLY",
+   "type": "Boundary",
+   "tag": null,
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "direction": "source"
+   },
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.025,
+      0.625,
+      0.1562,
+      0.665
+     ]
+    }
+   ],
+   "label": "HOT WATER SUPPLY"
+  },
+  {
+   "id": "W1.1",
+   "type": "PipeSegment",
+   "tag": "4\"-W1",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W1",
+    "line_number": "4\"-W1",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W1"
+  },
+  {
+   "id": "W1.2",
+   "type": "PipeSegment",
+   "tag": "4\"-W1",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W1",
+    "line_number": "4\"-W1",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W1"
+  },
+  {
+   "id": "HV1",
+   "type": "Component",
+   "tag": null,
+   "kind": "gate_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.1663,
+      0.629,
+      0.1963,
+      0.661
+     ]
+    }
+   ],
+   "label": "HV1"
+  },
+  {
+   "id": "HOT WATER RETURN",
+   "type": "Boundary",
+   "tag": null,
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "direction": "sink"
+   },
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.025,
+      0.555,
+      0.1562,
+      0.595
+     ]
+    }
+   ],
+   "label": "HOT WATER RETURN"
+  },
+  {
+   "id": "W2.1",
+   "type": "PipeSegment",
+   "tag": "4\"-W2",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W2",
+    "line_number": "4\"-W2",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W2"
+  },
+  {
+   "id": "W2.2",
+   "type": "PipeSegment",
+   "tag": "4\"-W2",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W2",
+    "line_number": "4\"-W2",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W2"
+  },
+  {
+   "id": "HV2",
+   "type": "Component",
+   "tag": null,
+   "kind": "gate_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.1663,
+      0.559,
+      0.1963,
+      0.591
+     ]
+    }
+   ],
+   "label": "HV2"
+  },
+  {
+   "id": "E-101B",
+   "type": "Equipment",
+   "tag": "E-101B",
+   "kind": "heat_exchanger",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.6625,
+      0.545,
+      0.75,
+      0.675
+     ]
+    }
+   ],
+   "label": "E-101B"
+  },
+  {
+   "id": "P3.1",
+   "type": "PipeSegment",
+   "tag": "6\"-P3",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P3",
+    "line_number": "6\"-P3",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P3"
+  },
+  {
+   "id": "P3.2",
+   "type": "PipeSegment",
+   "tag": "6\"-P3",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P3",
+    "line_number": "6\"-P3",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P3"
+  },
+  {
+   "id": "P4.1",
+   "type": "PipeSegment",
+   "tag": "6\"-P4",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P4",
+    "line_number": "6\"-P4",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P4"
+  },
+  {
+   "id": "P4.2",
+   "type": "PipeSegment",
+   "tag": "6\"-P4",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "P4",
+    "line_number": "6\"-P4",
+    "service": "process"
+   },
+   "provenance": [],
+   "label": "6\"-P4"
+  },
+  {
+   "id": "V3",
+   "type": "Component",
+   "tag": null,
+   "kind": "ball_valve",
+   "confidence": 0.95,
+   "attributes": {
+    "normal_position": "closed"
+   },
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.61,
+      0.724,
+      0.64,
+      0.756
+     ]
+    }
+   ],
+   "label": "V3"
+  },
+  {
+   "id": "V4",
+   "type": "Component",
+   "tag": null,
+   "kind": "ball_valve",
+   "confidence": 0.95,
+   "attributes": {
+    "normal_position": "closed"
+   },
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.61,
+      0.424,
+      0.64,
+      0.456
+     ]
+    }
+   ],
+   "label": "V4"
+  },
+  {
+   "id": "W3.1",
+   "type": "PipeSegment",
+   "tag": "4\"-W3",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W3",
+    "line_number": "4\"-W3",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W3"
+  },
+  {
+   "id": "W3.2",
+   "type": "PipeSegment",
+   "tag": "4\"-W3",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W3",
+    "line_number": "4\"-W3",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W3"
+  },
+  {
+   "id": "HV3",
+   "type": "Component",
+   "tag": null,
+   "kind": "gate_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.8037,
+      0.629,
+      0.8337,
+      0.661
+     ]
+    }
+   ],
+   "label": "HV3"
+  },
+  {
+   "id": "W4.1",
+   "type": "PipeSegment",
+   "tag": "4\"-W4",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W4",
+    "line_number": "4\"-W4",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W4"
+  },
+  {
+   "id": "W4.2",
+   "type": "PipeSegment",
+   "tag": "4\"-W4",
+   "kind": null,
+   "confidence": 0.95,
+   "attributes": {
+    "line_id": "W4",
+    "line_number": "4\"-W4",
+    "service": "hot water"
+   },
+   "provenance": [],
+   "label": "4\"-W4"
+  },
+  {
+   "id": "HV4",
+   "type": "Component",
+   "tag": null,
+   "kind": "gate_valve",
+   "confidence": 0.95,
+   "attributes": {},
+   "provenance": [
+    {
+     "sheet": "SHEET:PID-900",
+     "page": 1,
+     "bbox": [
+      0.8037,
+      0.559,
+      0.8337,
+      0.591
+     ]
+    }
+   ],
+   "label": "HV4"
+  }
+ ],
+ "edges": [
+  {
+   "id": "E001",
+   "source": "C-101",
+   "target": "P5.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P5"
+   }
+  },
+  {
+   "id": "E002",
+   "source": "P5.1",
+   "target": "PSV-101",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P5"
+   }
+  },
+  {
+   "id": "E003",
+   "source": "PSV-101",
+   "target": "F1.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "8\"-F1"
+   }
+  },
+  {
+   "id": "E004",
+   "source": "F1.1",
+   "target": "FLARE",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "8\"-F1"
+   }
+  },
+  {
+   "id": "E005",
+   "source": "C-101",
+   "target": "P1.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P1"
+   }
+  },
+  {
+   "id": "E006",
+   "source": "P1.1",
+   "target": "V1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P1"
+   }
+  },
+  {
+   "id": "E007",
+   "source": "V1",
+   "target": "P1.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P1"
+   }
+  },
+  {
+   "id": "E008",
+   "source": "P1.2",
+   "target": "E-101A",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P1"
+   }
+  },
+  {
+   "id": "E009",
+   "source": "E-101A",
+   "target": "P2.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P2"
+   }
+  },
+  {
+   "id": "E010",
+   "source": "P2.1",
+   "target": "V2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P2"
+   }
+  },
+  {
+   "id": "E011",
+   "source": "V2",
+   "target": "P2.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P2"
+   }
+  },
+  {
+   "id": "E012",
+   "source": "P2.2",
+   "target": "C-101",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P2"
+   }
+  },
+  {
+   "id": "E013",
+   "source": "HOT WATER SUPPLY",
+   "target": "W1.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W1"
+   }
+  },
+  {
+   "id": "E014",
+   "source": "W1.1",
+   "target": "HV1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W1"
+   }
+  },
+  {
+   "id": "E015",
+   "source": "HV1",
+   "target": "W1.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W1"
+   }
+  },
+  {
+   "id": "E016",
+   "source": "W1.2",
+   "target": "E-101A",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W1"
+   }
+  },
+  {
+   "id": "E017",
+   "source": "E-101A",
+   "target": "W2.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W2"
+   }
+  },
+  {
+   "id": "E018",
+   "source": "W2.1",
+   "target": "HV2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W2"
+   }
+  },
+  {
+   "id": "E019",
+   "source": "HV2",
+   "target": "W2.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W2"
+   }
+  },
+  {
+   "id": "E020",
+   "source": "W2.2",
+   "target": "HOT WATER RETURN",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W2"
+   }
+  },
+  {
+   "id": "E021",
+   "source": "C-101",
+   "target": "P3.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P3"
+   }
+  },
+  {
+   "id": "E022",
+   "source": "P3.1",
+   "target": "V3",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P3"
+   }
+  },
+  {
+   "id": "E023",
+   "source": "V3",
+   "target": "P3.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P3"
+   }
+  },
+  {
+   "id": "E024",
+   "source": "P3.2",
+   "target": "E-101B",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P3"
+   }
+  },
+  {
+   "id": "E025",
+   "source": "E-101B",
+   "target": "P4.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P4"
+   }
+  },
+  {
+   "id": "E026",
+   "source": "P4.1",
+   "target": "V4",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P4"
+   }
+  },
+  {
+   "id": "E027",
+   "source": "V4",
+   "target": "P4.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P4"
+   }
+  },
+  {
+   "id": "E028",
+   "source": "P4.2",
+   "target": "C-101",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "6\"-P4"
+   }
+  },
+  {
+   "id": "E029",
+   "source": "HOT WATER SUPPLY",
+   "target": "W3.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W3"
+   }
+  },
+  {
+   "id": "E030",
+   "source": "W3.1",
+   "target": "HV3",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W3"
+   }
+  },
+  {
+   "id": "E031",
+   "source": "HV3",
+   "target": "W3.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W3"
+   }
+  },
+  {
+   "id": "E032",
+   "source": "W3.2",
+   "target": "E-101B",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W3"
+   }
+  },
+  {
+   "id": "E033",
+   "source": "E-101B",
+   "target": "W4.1",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W4"
+   }
+  },
+  {
+   "id": "E034",
+   "source": "W4.1",
+   "target": "HV4",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W4"
+   }
+  },
+  {
+   "id": "E035",
+   "source": "HV4",
+   "target": "W4.2",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W4"
+   }
+  },
+  {
+   "id": "E036",
+   "source": "W4.2",
+   "target": "HOT WATER RETURN",
+   "type": "FLOWS_TO",
+   "confidence": 0.95,
+   "sheet": "SHEET:PID-900",
+   "attributes": {
+    "flow_direction": "shown",
+    "line_number": "4\"-W4"
+   }
+  }
+ ],
+ "issues": []
+}

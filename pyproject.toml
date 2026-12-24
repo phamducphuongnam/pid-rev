@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pid-rev"
+version = "0.1.0"
+description = "Compare two revisions of a P&ID: which relief paths and isolation points did the change affect?"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Phạm Đức Phương Nam" }]
+requires-python = ">=3.10"
+keywords = ["P&ID", "piping and instrumentation diagram", "drawing revision", "management of change", "DEXPI", "relief valve", "isolation"]
+
+[project.urls]
+Repository = "https://github.com/phamducphuongnam/pid-rev"
+
+[project.scripts]
+pid-rev = "pid_rev.__main__:main"
+
+[tool.setuptools]
+packages = ["pid_rev"]
