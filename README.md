@@ -71,6 +71,7 @@ The repository is also an agent skill: [`SKILL.md`](SKILL.md). The agent reads t
 - A tee redrawn onto a nozzle counts as a changed connection of the items beside it.
 - A check valve that was turned around is not seen when both its sides lead to the same equipment.
 - **Pipe size is seen only as part of a printed line number.** pid-rev says that the number changed, not whether the new size is enough. A reducer drawn without a new line number is not seen as a size change.
+- A lost lock or car seal is seen only if the input records locks. The `graph.json` of PID-to-Knowledge-Graph has open and closed only.
 - Renumbered items are recognised only when what they are joined to did not change. The report marks them with a question mark.
 - **An empty list is not a clearance. A qualified engineer decides.**
 
