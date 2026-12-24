@@ -112,7 +112,7 @@ pid-rev is free and stays complete without it. The pack is for people who want t
 
 It reads the same files and has the same limits as above. The sheet script reads the result of the comparison in the pack, not the `--json` file of `pid_rev`. There are no marked drawing pages in the pack. It does not fill in answers or approvals.
 
-You get a ZIP file, under the same Apache-2.0 license. Payment is by PayPal. To buy it or to ask a question first, [open an issue](https://github.com/phamducphuongnam/pid-rev/issues/new) with the title "MOC review pack", and I reply there with the next step. Issues are public: please do not post drawings, plant names, email addresses or payment details.
+You get a ZIP file. The comparison in it stays under Apache-2.0. The sheet script has a commercial license for one user and may not be passed on; the sheets you make with it are yours. Payment is by PayPal. To buy it or to ask a question first, [open an issue](https://github.com/phamducphuongnam/pid-rev/issues/new) with the title "MOC review pack", and I reply there with the next step. Issues are public: please do not post drawings, plant names, email addresses or payment details.
 
 ## License
 Copyright 2026 Phạm Đức Phương Nam. Licensed under the [Apache License, Version 2.0](LICENSE); see also [NOTICE](NOTICE).
