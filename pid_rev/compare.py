@@ -9,6 +9,7 @@ compare(old, new) returns lists of findings:
   relief       an item whose way to a relief device changed: the best way, or any device it reaches directly
   discharge    a relief device whose way out changed
   new_items    equipment that is new on the drawing and has no open way to a relief device
+  trapped      piping that valves can now shut in on all sides, with no relief device on it
   isolation    an item whose first manual valves, or branches without one, changed
   structure    what was added, removed, moved or renumbered
   not_checked  what the drawing does not say
@@ -167,6 +168,102 @@ class Net:
             elif n["role"] != "relief": q.extend(x for x in self.adj[i] if x[2] is not e)
         return valves, gaps, ok
 
+    def shut_in(self, confirmed=False):
+        """Piping that can be shut in with no relief device on it: [{walls: {(valve, neighbour inside)}, beside, inside, edges, ok}].
+        beside: for each part of it, the (valve, check valve or machine, neighbour inside) at its ends.
+
+        Every manual or powered valve counts as shut. A part is piping that hangs together without a valve, a check valve or a machine. Liquid
+        leaves a part at an item that holds pressure by itself (a vessel, a boundary), at a line end we cannot see, through a check valve in its
+        direction, and through a machine at rest. A relief device does not protect across a machine. confirmed: relief devices count only
+        when they and their inlet line are confirmed readings."""
+        n, parent, count = self.n, {}, collections.Counter()
+
+        def find(x):
+            while parent.setdefault(x, x) != x: parent[x] = x = parent[parent[x]]
+            return x
+
+        def port(i, e):
+            """Where pipe e ends at item i: pipes with the same port are one space."""
+            if n[i]["role"] == "pass": return i
+            if n[i]["role"] == "equipment" and n[i]["kind"] not in VESSEL | MACHINE and e["service"] is not None: return i, e["service"]
+            return i, id(e)
+
+        pipes = [e for i in n for _, forward, e in self.adj[i] if e["a"] == i and forward is not False]
+        pipes = list({id(e): e for e in pipes}.values())
+        for e in pipes:
+            for i in (e["a"], e["b"]):
+                parent[find(port(i, e))] = find(id(e))
+                count[port(i, e)] += 1
+        parts = collections.defaultdict(lambda: {"walls": set(), "beside": set(), "inside": set(), "edges": [], "ok": True, "free": False, "relief": False, "out": set(), "machines": set(), "outlets": set()})
+        for e in pipes:
+            part = parts[find(id(e))]
+            part["edges"].append(e)
+            part["ok"] = part["ok"] and e["ok"]
+            for i, j, into in ((e["a"], e["b"], True), (e["b"], e["a"], False)):           # into: the drawn flow runs from i into this part
+                role_, kind, drawn = n[i]["role"], n[i]["kind"], e.get("dir", True)
+                part["ok"] = part["ok"] and n[i]["ok"]
+                if role_ in CLOSABLE | {"check"} or kind in MACHINE: part["beside"].add((i, j))
+                if role_ in CLOSABLE: part["walls"].add((i, j))
+                elif role_ == "check":
+                    if into or not drawn: part["walls"].add((i, j))
+                    if not into or not drawn: part["out"].add(i)
+                    part["ok"] = part["ok"] and drawn
+                elif role_ == "relief":
+                    if into and drawn: part["outlets"].add(i)                              # nothing leaves backwards through its outlet
+                    elif not confirmed or n[i]["ok"] and e["ok"]: part["relief"] = True
+                elif kind in MACHINE:
+                    part["machines"].add(i)
+                    part["free"] = part["free"] or len(self.adj[i]) < 2                      # its other side is not drawn
+                elif role_ == "pass" or role_ == "equipment" and kind not in VESSEL and e["service"] is not None:
+                    if count[port(i, e)] < 2: part["free"] = True
+                    elif role_ == "equipment": part["inside"].add(i)
+                else: part["free"] = True
+        beyond, around = collections.defaultdict(set), collections.defaultdict(set)
+        for k, part in parts.items():
+            for i in part["machines"]: around[i].add(k)
+            for i, _ in part["walls"]:
+                if n[i]["role"] == "check": beyond[i].add(k)
+        for name, through in (("relief", ()), ("free", ("machines",))):
+            todo, back = [k for k, part in parts.items() if part[name]], collections.defaultdict(set)
+            for k, part in parts.items():
+                for i in part["out"]:
+                    for m in beyond[i] - {k}: back[m].add(k)
+                for i in part["machines"] if through else ():
+                    for m in around[i] - {k}: back[m].add(k)
+            while todo:
+                for k in back[todo.pop()]:
+                    if not parts[k][name]:
+                        parts[k][name] = True
+                        todo.append(k)
+        shut = {k for k, part in parts.items() if not part["relief"] and not part["free"]}
+        joined, out = {k: k for k in shut}, {}
+
+        def group(k):
+            while joined[k] != k: k = joined[k]
+            return k
+
+        for k in shut:                                                                      # one finding for what a machine or a check valve joins
+            for i in parts[k]["machines"] | parts[k]["out"]:
+                for m in (around[i] | beyond[i]) & shut: joined[group(m)] = group(k)
+        for k in parts:
+            if k not in shut: continue
+            g, part = out.setdefault(group(k), {"walls": set(), "beside": [], "inside": set(), "edges": [], "ok": True, "outlets": set(), "far": set(), "through": []}), parts[k]
+            g["walls"] |= part["walls"]
+            g["beside"].append(part["beside"])
+            g["through"].append({(i, e["service"]) for i in part["inside"] for e in part["edges"] if i in (e["a"], e["b"])} | {(i, "outlet") for i in part["outlets"]})
+            g["inside"] |= part["inside"] | part["machines"]
+            g["edges"] += part["edges"]
+            g["ok"] = g["ok"] and part["ok"]
+            g["outlets"] |= part["outlets"]
+            todo, met = [k], {k}                                                            # behind a machine: piping with a relief device, itself shut in by these
+            while todo:
+                m = todo.pop()
+                if m not in shut: g["far"] |= {i for i, _ in parts[m]["walls"]}
+                new = {x for i in parts[m]["machines"] | parts[m]["out"] for x in around[i] | beyond[i]} - met
+                met |= new
+                todo += new
+        return list(out.values())
+
     def _regions(self):
         """For every item and each of its pipes: which equipment, boundaries and relief devices are the nearest beyond it, not going back
         over the item. Worked out once for the whole drawing: a header with hundreds of valves is otherwise walked again for each of them.
@@ -304,7 +401,7 @@ class _Comparison:
     def __init__(self, ga, gb):
         self.a, self.b = Net(ga), Net(gb)
         self.off = ga.get("off_pipe") or set(), gb.get("off_pipe") or set()
-        self.out = {k: [] for k in ("relief", "discharge", "new_items", "isolation", "structure", "not_checked")}
+        self.out = {k: [] for k in ("relief", "discharge", "new_items", "trapped", "isolation", "structure", "not_checked")}
         self.out["warnings"] = {"old": self.a.warnings, "new": self.b.warnings}
         self.out["drawings"] = {"old": ga.get("drawings") or [], "new": gb.get("drawings") or []}
         for t in sorted(set(self.a.same_tag) | set(self.b.same_tag)):
@@ -321,6 +418,7 @@ class _Comparison:
         self.line_numbers()
         self.items()
         self.devices()
+        self.trapped()
         if not any(self.a.n[self.a.tag[x]]["role"] == "equipment" for x, _ in self.pairs): self.out["not_checked"].append({"tag": "", "why": "nothing_in_common"})
 
     # what changed on the drawing
@@ -574,6 +672,76 @@ class _Comparison:
                 doubt = self.doubt(text(k, sorted(b.lines(j))), "unconfirmed_out", None, q, None, lambda: b.discharge(j, True))
                 if doubt or q["state"] in ("blockable", "closed"): self.out["discharge"].append(self.way_out(k, None, q, None, j, doubt))
         self.out["discharge"].sort(key=lambda r: (not r["worse"], r["tag"]))
+
+    def trapped(self):
+        """Piping that can be shut in now and could not before."""
+        b, order = self.b, {i: k for k, i in enumerate(self.b.n)}
+        said = {(x["tag"], x.get("side") or "") for k in ("relief", "new_items") for x in self.out[k] if x.get("worse", True) and not x.get("far")}
+        outlets = {x["marks"]["new"][0] for x in self.out["discharge"] if x["worse"]}
+        found, seen = self._newly_shut_in(False), set()
+        rows = []
+        for g in found:                                                                     # around one control valve there are several: say them together
+            if any(b.n[i]["kind"] not in MACHINE and (b.n[i]["tag"], e["service"] or "") in said for i in g["inside"] for e in g["edges"] if i in (e["a"], e["b"])): continue     # its relief finding says so already
+            if g["outlets"] & outlets: continue                                             # so does the finding on the way out of the relief device
+            valves = {i for i, _ in g["walls"]}
+            row = {"valves": valves, "inside": set(g["inside"]), "edges": list(g["edges"]), "ok": g["ok"], "far": set(g["far"])}
+            for r in [r for r in rows if r["valves"] & valves]:
+                rows.remove(r)
+                row = {"valves": row["valves"] | r["valves"], "inside": row["inside"] | r["inside"], "edges": r["edges"] + row["edges"], "ok": row["ok"] and r["ok"], "far": row["far"] | r["far"]}
+            rows.append(row)
+        for r in rows:
+            valves, inside = sorted(r["valves"] | r["far"], key=order.get), sorted(r["inside"], key=order.get)
+            keys = {b.key(i) for i in valves}
+            self.out["trapped"].append({"valves": [label(b, i) for i in valves], "one_way": [label(b, i) for i in valves if b.n[i]["role"] == "check"], "around": [b.name(i) for i in inside],
+                                        "lines": sorted({e["line"] for e in r["edges"] if e.get("line")}), "sure": r["ok"],
+                                        "marks": {"old": _unique(i for i, n in self.a.n.items() if n["role"] in CLOSABLE | {"check"} and self.device_key(0, i) in keys), "new": valves + inside}})
+        for g in found: seen |= {id(e) for e in g["edges"]}
+        for g in self._newly_shut_in(True):                                                 # only an unconfirmed relief device or line keeps these off the list
+            if not seen & {id(e) for e in g["edges"]}: self.out["not_checked"].append({"tag": " + ".join(label(b, i) for i in sorted({i for i, _ in g["walls"]}, key=order.get)), "why": "trapped_unsure"})
+
+    def _newly_shut_in(self, confirmed):
+        """Known from the old drawing: valve by valve, on the same side of the valve."""
+        a, b = self.a, self.b
+        old, new = a.shut_in(confirmed), b.shut_in(confirmed)
+        side = lambda net, w, name=lambda t: t: frozenset(name(t) for t in net._named(net._beside(*w)))
+        was, times, places = collections.Counter(), collections.Counter(), collections.defaultdict(list)
+        shut = {w for g in old for part in g["beside"] for w in part}
+        for g in old:
+            was[frozenset(collections.Counter(self.device_key(0, i) for i, _ in g["walls"]).items())] += 1
+            times.update(self.device_key(0, i) for part in g["beside"] for i, _ in part)
+        for i, n in a.n.items():
+            if n["role"] not in CLOSABLE | {"check"} and n["kind"] not in MACHINE: continue
+            for x in a.adj[i]: places[self.device_key(0, i)].append((side(a, (i, x[0]), lambda t: self.renamed.get(t, t)), (i, x[0])))
+        held = lambda net, g, key: {(key(i), None if net.n[i]["kind"] in MACHINE else e["service"]) for i in g["inside"] for e in g["edges"] if i in (e["a"], e["b"])}
+        inside = {x for g in old for x in held(a, g, lambda i: self.device_key(0, i))}
+        inside |= {(self.device_key(0, i), "outlet") for g in old for i in g["outlets"]}
+        there = {(self.device_key(0, i), None if n["kind"] in MACHINE else x[2]["service"]) for i, n in a.n.items() if n["role"] == "equipment" for x in a.adj[i]}
+        now = collections.Counter(b.key(i) for g in new for part in g["beside"] for i, _ in part)
+
+        def known(w):
+            """None: the valve or machine is new. True: this side of it could be shut in before."""
+            k, s = b.key(w[0]), side(b, w)
+            if k not in places: return None
+            fit = lambda p: len(p[0] & s) / len(p[0] | s) if p[0] | s else 1
+            best = max(map(fit, places[k]))
+            before = {p[1] in shut for p in places[k] if fit(p) == best}
+            return before.pop() if len(before) == 1 else times[k] >= now[k]                 # both sides lead to the same places: count
+
+        found = []
+        for g in sorted(new, key=lambda g: sorted(str(b.key(i)) for i, _ in g["walls"])):
+            same = frozenset(collections.Counter(b.key(i) for i, _ in g["walls"]).items())
+            before = [[k for k in map(known, part) if k is not None] for part in g["beside"]]
+            if (held(b, g, b.key) & there) - inside:                                        # an exchanger or a machine that was not shut in before
+                was[same] -= bool(was[same])
+                found.append(g)
+                continue
+            if was[same]:
+                was[same] -= 1
+                if not any(part and not any(part) for part in before): continue      # the same valves, but on a side that was open before
+            if all((part or through) and all(part) and all((b.key(i), s) in inside for i, s in through) for part, through in zip(before, g["through"])): continue     # a part of what could be shut in before
+            if len({i for i, _ in g["walls"]}) < 2 and not any(b.n[i]["kind"] in MACHINE for i in g["inside"]): continue     # a loop on one valve
+            found.append(g)
+        return found
 
     def way_out(self, k, p, q, i, j, doubt=None):
         rank = lambda w: (RANK[w["state"]], w["shut"], len(w["valves"]))

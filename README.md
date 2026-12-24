@@ -31,6 +31,7 @@ Open `report.html`. It is one file with no links to outside, so it can be mailed
 | | equipment that lost one of several relief devices, even if another one remains |
 | | a relief device whose discharge path is now valved, closed or cut, also behind a flare header or knockout drum |
 | | new equipment without an open relief path |
+| | piping that valves can now shut in on all sides, with no relief device on it: for example a pump between a new check valve and its block valve |
 | Isolation points | equipment whose first manual valve on a branch changed, or that now has a branch with no manual valve; a blind replaced by a valve |
 | What changed | tagged items added, removed, renumbered, reconnected or drawn in another normal position, including a lock or car seal that is no longer drawn; a check valve or relief device that points the other way; a changed line number, marked when it is beside a relief device; valves and relief devices without a tag that were added, removed or drawn in another position |
 | Not checked | places where the drawing does not say enough |
@@ -41,7 +42,7 @@ Findings that make things worse come first and are marked `!`. A finding that re
 | Source | How |
 |---|---|
 | **DEXPI 2.0.1 XML** | pass the `.xml` file |
-| Proteus XML (older DEXPI) | pass the `.xml` file. Tested only on a file written for the test, not on a real CAD export |
+| Proteus XML (older DEXPI) | pass the `.xml` file. Tried on the 220 public DEXPI training files, written by several CAD systems: small drawings, not plant drawings. Every CAD system writes this file in its own way, and some write a check valve as another valve: check valves and lines against the drawing |
 | PDF or scan | first read it with another tool, for example [PID-to-Knowledge-Graph](https://github.com/ScottDuncanAI/PID-to-Knowledge-Graph), then pass its `graph.json` |
 | Your own reader | build the small dictionary described, with an example, in [`pid_rev/graph.py`](pid_rev/graph.py) and call `pid_rev.compare(old, new)` |
 
@@ -61,7 +62,8 @@ The repository is also an agent skill: [`SKILL.md`](SKILL.md). The agent reads t
 - A blind is closed unless the drawing says otherwise. A spectacle blind with no position drawn is not confirmed.
 
 ## Limits
-- **Topology from the drawing only.** No relief sizing, no set pressures, no thermal expansion, no valve positions in the field, no interlocks, no electrical or other energy sources.
+- **Topology from the drawing only.** No relief sizing, no set pressures, no valve positions in the field, no interlocks, no electrical or other energy sources.
+- **Piping that can be shut in is a list to check, not a hazard by itself.** The drawing does not say whether liquid stays in it or whether it can warm up. Every valve counts as one that can be shut, so on a drawing with many valves many new valves give such a finding. Vessels count as a way out here, and so does an exchanger whose lines have no service (fluid) name. A relief device behind a pump does not count. Where both sides of a valve lead to the same equipment, a finding can be missing.
 - **If the reader missed a valve, this tool cannot know.** Uncertain readings are marked. A confident misreading is not.
 - Of several paths to a relief device, the finding names the valves on the best one. If that one is closed, it also names closed valves that block other paths, but not always all of them: a valve is left out when another closed valve behind it is named or is already on the best path. Other paths that can only be shut are not listed. For new equipment and for discharge paths, only the best path is described.
 - A path to a relief device may run through a control valve or an orifice. Whether that is acceptable protection is for the engineer.
@@ -83,8 +85,11 @@ The repository is also an agent skill: [`SKILL.md`](SKILL.md). The agent reads t
 | One real P&ID (OPEN 100, PID 210) *, read from its image twice by separate AI readers | no finding, although the two readings differ in small ways: 4 lines are unconfirmed in one of them | one sheet, clear print |
 | The same sheet with 3 edits, read by a third AI reader who was not told | all 3 found, the relief path first, nothing extra | the edits are ours, not a real revision |
 | The same readings through DEXPI files | the same relief change, two added valves and one removed valve | the files come from the same tool, not from a CAD system, and lose the tag of the relief valve and the off-page warnings |
+| 98 valves on 3 real sheets (PID2Graph OPEN100), read from the images by AI readers who did not see the labels | all 98 found, nothing extra; 2 further labels turned out to be instruments, not valves | only whether a valve was seen, not its position, tag or piping; clear prints; one AI model; not the full PDF route |
+| 220 public DEXPI training files (Proteus XML) from several CAD systems | all are read; every valve that the file joins to a pipe is on that pipe; one drawing was also compared with its picture by eye | small training drawings, not plant drawings |
 | 12 real sheets (PID2Graph OPEN100 labels), 1,016 valve changes | 0 of 26,296 relief states differ from a second calculation; 0 false alarms on 72 redraws | the data has no tags, arrows or relief labels; the test adds one relief device per sheet; the second calculation was written by the same author |
 | 25,000 pairs of small random plants, checked against a second calculation that shares no code with this one | 0 differences in relief paths, ways out and isolation points | written by an AI model from these rules, so it shares their mistakes; flare headers are not covered |
+| 60,000 small random plants with one change each, checked for piping that can be shut in against a second calculation | every shut-in pipe agrees; which of them are new agrees in all 22,434 plants where piping became shut in | the second calculation was written by the same AI model; no engineer has checked these findings |
 | 40 cases with answers written by another AI model from the rules above | 40 of 40 agree | it checks the code, not whether the rules match practice, and covers relief paths and isolation points only |
 
 \* This sheet and its readings are not in the repository, because it is not clear under which license they may be passed on. You cannot repeat these three checks from here. You can repeat the others; the data of the 12 sheets is a separate download.
@@ -96,6 +101,7 @@ Each rule and each past defect has its own small test in [`tests/test_findings.p
 ```
 python3 -m unittest discover -s tests              # a few seconds, no download
 python3 tests/random_plants.py                     # 25,000 random pairs, under a minute
+python3 tests/shut_in_plants.py 60000              # piping that can be shut in, under a minute
 python3 tests/open100.py <graphml folder>          # data: https://zenodo.org/records/14803338
 python3 tests/dexpi_check.py --ref reference_pid.xml   # also the DEXPI 2.0.1 reference file, not shipped here
 python3 examples/make_example.py                   # writes the example drawings and graphs again

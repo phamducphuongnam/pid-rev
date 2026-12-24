@@ -331,8 +331,8 @@ def picture_html(result, old_path, new_path, old_pages, new_pages, lang="en"):
     pages_dirs = {"old": old_pages, "new": new_pages}
     pool = {}
 
-    sections = [(("relief", "discharge", "new_items"), "sec-relief", t["relief"]), (("isolation",), "sec-isolation", t["iso"]), (("structure",), "sec-structure", t["str"])]
-    findings = {sec_id: [(key, x) for key in keys for x in result[key]] for keys, sec_id, _ in sections}
+    sections = [(("relief", "discharge", "new_items", "trapped"), "sec-relief", t["relief"]), (("isolation",), "sec-isolation", t["iso"]), (("structure",), "sec-structure", t["str"])]
+    findings = {sec_id: [(key, x) for key in keys for x in result.get(key, ())] for keys, sec_id, _ in sections}
     body_parts = []
     nav_links = []
     finding_n = 0

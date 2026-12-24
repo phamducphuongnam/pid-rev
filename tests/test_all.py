@@ -15,6 +15,7 @@ class Checks(unittest.TestCase):
 
     def test_seeded_changes(self): self.ok("tests/seeded.py")
     def test_random_plants(self): self.assertIn("ERRORS 0", self.ok("tests/random_plants.py", 1000))
+    def test_piping_that_can_be_shut_in(self): self.ok("tests/shut_in_plants.py", 4000)
     def test_example_files_match_their_script(self):
         with tempfile.TemporaryDirectory() as d:
             script = pathlib.Path(d, "make_example.py"); script.write_bytes((ROOT / "examples/make_example.py").read_bytes()); self.ok(script)

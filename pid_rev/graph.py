@@ -8,7 +8,8 @@ Edge: a, b (drawn flow a -> b), service (None if unknown), ok (existence and dir
 Graph: nodes ({id: node}), edges, and optionally warnings (list of text), sheets (set of sheet names), drawings (text of the
        title blocks) and off_pipe (tags of instruments the reader placed beside the pipe rather than in it).
 Roles: equipment, boundary, relief, manual, powered, check, pass (anything that lets pressure through). A node may also carry
-       locked: True, for a valve drawn locked or car-sealed in its position.
+       locked: True, for a valve drawn locked or car-sealed in its position, and
+       stated: False, for a valve whose normal position is not written on the drawing (it is then read as open).
 
     g = {"nodes": {}, "edges": []}
     for i, kind, role in (("V-1", "vessel", "equipment"), ("HV-1", "gate_valve", "manual"), ("PSV-1", "relief_valve", "relief")):
@@ -34,9 +35,9 @@ VESSEL = {"tank", "vessel", "pressure_vessel", "column", "reactor", "agitated_ta
           "drum", "knockout_drum", "flash_drum", "surge_drum", "steam_drum", "receiver", "accumulator", "tower", "storage_tank"}
 COLLECTOR = {"header", "flare_header", "knockout_drum", "flare_drum", "blowdown_drum", "seal_drum"}     # a relief stream only passes through these
 VESSEL |= COLLECTOR
-POSITIVE = {"positive_displacement_pump", "metering_pump"}        # can overpressure its own discharge line
+POSITIVE = {"positive_displacement_pump", "metering_pump", "positive_displacement_compressor"}        # can overpressure its own discharge line
 MACHINE = {"pump", "centrifugal_pump", "positive_displacement_pump", "metering_pump", "slurry_pump", "sump_pump",
-           "compressor", "blower", "fan"}
+           "compressor", "positive_displacement_compressor", "blower", "fan"}
 SURE = 0.8            # reading confidence from which an item or a line counts as confirmed
 SURE_OFF_PAGE = 0.7   # the same for a line joined across two sheets
 CLOSED = {"closed", "nc", "normally_closed", "normal_closed", "locked_closed", "lc", "car_sealed_closed", "csc"}
@@ -114,7 +115,7 @@ def read_pidkg(g):
             known = False
             warnings.append("%s: valve type '%s' is not known, read as a valve that can shut but is no isolation point, not confirmed" % (n.get("tag") or n["id"], kind))
         nodes[n["id"]] = {"id": n["id"], "tag": n.get("tag") or (n["id"] if what == "boundary" else None), "kind": kind or _snake(n["type"]), "role": what,
-                          "closed": shut, "locked": position in LOCKED, "ok": known and _confidence(n) >= SURE}
+                          "closed": shut, "locked": position in LOCKED, "stated": bool(position), "ok": known and _confidence(n) >= SURE}
     for e in flow:
         if e["source"] not in nodes or e["target"] not in nodes: continue
         a = e.get("attributes") or {}

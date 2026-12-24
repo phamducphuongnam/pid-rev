@@ -27,6 +27,8 @@ CLASS_MAP = {
     "StraightwayValve": ("manual_valve", "manual", False),
     "ManualValve": ("manual_valve", "manual", False),
     "HandValve": ("manual_valve", "manual", False),
+    "ShutOffValve": ("manual_valve", "manual", False),
+    "TightShutOffValve": ("manual_valve", "manual", False),
     # Blinds / spades (closed by construction); spacer is open
     "BlindFlange": ("blind", "manual", True),
     "LineBlind": ("blind", "manual", True),
@@ -43,6 +45,7 @@ CLASS_MAP = {
     "SolenoidValve": ("solenoid_valve", "powered", False),
     "MotorOperatedValve": ("motor_operated_valve", "powered", False),
     "PressureRegulator": ("pressure_regulator", "powered", False),
+    "PressureReducerCornerValve": ("pressure_regulator", "powered", False),
     "ThreeWayValve": ("three_way_valve", "powered", False),
     "ActuatedValve": ("control_valve", "powered", False),
     "SafetyShutoffValve": ("on_off_valve", "powered", False),
@@ -56,6 +59,7 @@ CLASS_MAP = {
     "SpringLoadedAngleGlobeSafetyValve": ("relief_valve", "relief", False),
     "BreatherValve": ("relief_valve", "relief", False),
     "SafetyValve": ("relief_valve", "relief", False),
+    "AngleSafetyValve": ("relief_valve", "relief", False),
     "ReliefValve": ("relief_valve", "relief", False),
     "PressureReliefValve": ("relief_valve", "relief", False),
     "PressureSafetyValve": ("relief_valve", "relief", False),
@@ -70,6 +74,10 @@ CLASS_MAP = {
     "Tee": ("tee", "pass", False),
     "PipeReducer": ("reducer", "pass", False),
     "Reducer": ("reducer", "pass", False),
+    "ConcentricDiameterChange": ("reducer", "pass", False),
+    "PipeFitting": ("fitting", "pass", False),
+    "PipingNetworkBranch": ("tee", "pass", False),
+    "PipeBreak": ("pipe_break", "pass", False),
     "PipeCoupling": ("coupling", "pass", False),
     "ClampedFlangeCoupling": ("coupling", "pass", False),
     "Flange": ("flange", "pass", False),
@@ -92,6 +100,8 @@ CLASS_MAP = {
     "ElectromagneticFlowMeter": ("flow_element", "pass", False),
     "FlowMeasuringElement": ("flow_element", "pass", False),
     "FlowNozzle": ("flow_element", "pass", False),
+    "InlinePrimaryElement": ("flow_element", "pass", False),
+    "FlowLimiterWithPressureRecuperation": ("flow_element", "pass", False),
     "MassFlowMeasuringElement": ("flow_element", "pass", False),
     "PositiveDisplacementFlowMeter": ("flow_element", "pass", False),
     "TurbineFlowMeter": ("flow_element", "pass", False),
@@ -104,6 +114,10 @@ CLASS_MAP = {
     "Vessel": ("vessel", "equipment", False),
     "Drum": ("vessel", "equipment", False),
     "PressureVessel": ("pressure_vessel", "equipment", False),
+    "VesselWithDishedHeadsWithOptionalAgitator": ("vessel", "equipment", False),
+    "Vessel/Column": ("vessel", "equipment", False),
+    "VerticalDrums": ("vessel", "equipment", False),
+    "BubbleTrayColumn": ("column", "equipment", False),
     "ProcessColumn": ("column", "equipment", False),
     "Column": ("column", "equipment", False),
     "ColumnSection": ("column", "equipment", False),
@@ -124,11 +138,14 @@ CLASS_MAP = {
     "CentrifugalPump": ("centrifugal_pump", "equipment", False),
     "ReciprocatingPump": ("positive_displacement_pump", "equipment", False),
     "RotaryPump": ("positive_displacement_pump", "equipment", False),
+    "DisplacementPump": ("positive_displacement_pump", "equipment", False),
+    "PositiveDisplacementPump": ("positive_displacement_pump", "equipment", False),
+    "Pumps": ("pump", "equipment", False),
     "Compressor": ("compressor", "equipment", False),
     "AxialCompressor": ("compressor", "equipment", False),
     "CentrifugalCompressor": ("compressor", "equipment", False),
-    "ReciprocatingCompressor": ("compressor", "equipment", False),
-    "RotaryCompressor": ("compressor", "equipment", False),
+    "ReciprocatingCompressor": ("positive_displacement_compressor", "equipment", False),
+    "RotaryCompressor": ("positive_displacement_compressor", "equipment", False),
     "AirEjector": ("compressor", "equipment", False),
     "Blower": ("blower", "equipment", False),
     "AxialBlower": ("blower", "equipment", False),
@@ -138,6 +155,10 @@ CLASS_MAP = {
     "RadialFan": ("fan", "equipment", False),
     # Equipment - heat exchangers & other process equipment
     "HeatExchanger": ("heat_exchanger", "equipment", False),
+    "HeatExchangers": ("heat_exchanger", "equipment", False),
+    "PlateAndShellHeatExchanger": ("heat_exchanger", "equipment", False),
+    "ShellAndTubeHeatExchanger": ("heat_exchanger", "equipment", False),
+    "Shell&TubeExchangers": ("heat_exchanger", "equipment", False),
     "PlateHeatExchanger": ("heat_exchanger", "equipment", False),
     "TubularHeatExchanger": ("heat_exchanger", "equipment", False),
     "SpiralHeatExchanger": ("heat_exchanger", "equipment", False),
@@ -217,7 +238,7 @@ OPC_CLASSES = {"PipeOffPageConnector", "FlowInPipeOffPageConnector", "FlowOutPip
 CONN_CLASSES = {"Pipe", "DirectPipingConnection"}
 POSITION_PROPS = {
     "normalposition", "normalstate", "normalvalveposition", "defaultposition",
-    "valveposition", "operatingposition", "opencloseposition", "handvalveposition",
+    "valveposition", "operatingposition", "normalstaterepresentation", "opencloseposition", "handvalveposition",
 }
 BOOL_CLOSED_PROPS = {"normallyclosed", "isnormallyclosed", "isclosed", "closed", "lockedclosed", "islockedclosed", "carsealedclosed", "iscarsealedclosed"}
 BOOL_OPEN_PROPS = {x.replace("closed", "open") for x in BOOL_CLOSED_PROPS}
@@ -234,8 +255,7 @@ FALSE_VALS = {"false", "0", "no", "n"}
 RELIEF_TAG_CLASSES = {c for c, (_, r, _) in CLASS_MAP.items() if r == "relief"}      # their tag may be in PositionNumber
 GROUPS = {"PlantSection", "PlantSystem", "PlantTrain", "PlantArea", "ProcessPlant", "IndustrialComplex"}     # hold equipment, are none themselves
 PROTEUS_WARN = (
-    "Proteus XML reader has only been tested on a synthetic file written with this module, "
-    "not on a real CAD export"
+    "Proteus XML: every CAD system writes this file in its own way. Check the valve and line count against the drawing"
 )
 
 
@@ -393,10 +413,10 @@ def _pair_opcs(opcs, warnings):
 
 
 def _resolve_component(cls, data, node_count, actuated, unknown_counts, bare_operated):
-    """Map a piping component class to (kind, role, closed, ok)."""
+    """Map a piping component class to (kind, role, closed, ok, position stated)."""
     if cls not in CLASS_MAP:
         unknown_counts[cls] += 1
-        return f"unknown:{cls}", "boundary", False, False
+        return f"unknown:{cls}", "boundary", False, False, False
     kind, role, base_closed = CLASS_MAP[cls]
     if cls == "OperatedValve":
         nports = _cls(data.get("NumberOfPorts", ""))
@@ -415,7 +435,7 @@ def _resolve_component(cls, data, node_count, actuated, unknown_counts, bare_ope
         pos_ok = False
     if unknown_pos:
         bare_operated.extend(f"pos:{p}={v}" for p, v in unknown_pos)
-    return kind, role, pos_closed if stated else base_closed, pos_ok
+    return kind, role, pos_closed if stated else base_closed, pos_ok, stated
 
 
 def _one_way(val):
@@ -675,14 +695,14 @@ def _read_dexpi2(root):
 
     untagged_relief = 0
     for iid, (cls, d, ncount, _) in items.items():
-        kind, role, closed, pos_ok = _resolve_component(cls, d, ncount, iid in actuated_by, unknown_counts, bare_operated)
+        kind, role, closed, pos_ok, stated = _resolve_component(cls, d, ncount, iid in actuated_by, unknown_counts, bare_operated)
         raw_t = raw_tags.get(iid)
         tag = raw_t if raw_t and tag_counts[raw_t] == 1 else None
         if role == "relief" and not tag:
             untagged_relief += 1
         if cls == "InlineMeasuringElement" and tag:
             inline_tags.add(tag)
-        nodes[iid] = {"id": iid, "tag": tag, "kind": kind, "role": role, "closed": closed, "locked": _locked(d), "ok": pos_ok and not kind.startswith("unknown:")}
+        nodes[iid] = {"id": iid, "tag": tag, "kind": kind, "role": role, "closed": closed, "locked": _locked(d), "stated": stated, "ok": pos_ok and not kind.startswith("unknown:")}
 
     bare_op_count = sum(1 for x in bare_operated if x == "OperatedValve")
     if bare_op_count:
@@ -704,82 +724,163 @@ def _read_dexpi2(root):
 
 
 def _proteus_attrs(elem):
-    out = dict(elem.attrib)
+    """Attributes of an element: its own first, then the generic ones. DEXPI 1.3 writes 'TagNameAssignmentClass' for 'TagName'."""
+    out = {k: v.strip() for k, v in elem.attrib.items()}
     for ch in elem:
-        if _local(ch.tag) == "GenericAttributes":
-            for ga in ch:
-                if _local(ga.tag) == "GenericAttribute" and ga.get("Name"):
-                    out[ga.get("Name")] = ga.get("Value", "").strip()
+        if ch.tag != "GenericAttributes": continue
+        for ga in ch:
+            name, val = ga.get("Name"), (ga.get("Value") or "").strip()
+            if ga.tag != "GenericAttribute" or not name or not val: continue
+            for k in (name, name.removesuffix("AssignmentClass").removesuffix("Specialization").removesuffix("Representation")):
+                if not out.get(k): out[k] = val
     return out
 
 
-def _read_proteus(root):
-    warnings = [PROTEUS_WARN]
-    nozzle_owner = {}
-    equipment = {}
-    items = {}
-    opcs = {}
-    raw_conns = []
-    pif_tags = set()
-    inline_tags = set()
-    unknown_counts = collections.Counter()
-    bare_operated = []
-    seen_ids = collections.Counter()
+ON_PIPE = ("PipingComponent", "PipeOffPageConnector", "PipeConnectorSymbol", "PropertyBreak", "Equipment")
+ACTUATORS = ("Actuator", "ControlledActuator", "PositionerActuator", "Diaphragm", "Motor")
 
-    def walk(elem, sys_line=None, sys_svc=None, seg_dual=False, parent_eq=None):
-        tag = _local(elem.tag)
+
+def _xy(elem):
+    """Where an element is drawn, or None."""
+    loc = elem if elem.tag == "Coordinate" else elem.find("Position/Location")
+    try: return float(loc.get("X")), float(loc.get("Y"))
+    except (AttributeError, TypeError, ValueError): return None
+
+
+def _apart(p, q): return max(abs(p[0] - q[0]), abs(p[1] - q[1]))
+
+
+def _read_proteus(root):
+    """A PipingNetworkSegment holds the items on its pipe in the order they are drawn, and ONE Connection that names only its two ends."""
+    warnings = [PROTEUS_WARN]
+    nozzle_owner, equipment, items, opcs, actuated_by = {}, {}, {}, {}, {}
+    raw_conns, loose, pif_tags, inline_tags, not_placed = [], [], set(), set(), 0
+    unknown_counts, bare_operated, seen_ids = collections.Counter(), [], collections.Counter()
+    spots, xs, flow_ends = collections.defaultdict(list), [], {}
+
+    def segment(elem, line, svc, dual):
+        """One pipe run: end, items in between, end."""
+        nonlocal not_placed
+        own = [c.get("ID") for c in elem if c.tag in ON_PIPE and c.get("ID")]
+        conns = [c for c in elem if c.tag == "Connection"]
+        name = elem.get("ID") or f"segment_{len(raw_conns)}"
+        if len(conns) > 1:                                              # every pipe piece written out by itself
+            named = set()
+            for k, c in enumerate(conns):
+                a = _proteus_attrs(c); ends = a.get("FromID") or None, a.get("ToID") or None; named |= set(ends)
+                raw_conns.append((c.get("ID") or f"{name}.{k}", *ends, a.get("FluidCode") or svc, a.get("LineNumber") or line, dual or not _one_way(a.get("FlowDirection"))))
+            not_placed += len(set(own) - named)
+            return
+        a = _proteus_attrs(conns[0]) if conns else {}
+        src, tgt = a.get("FromID") or None, a.get("ToID") or None
+        if not conns and len(own) < 2: return
+        unsure = not conns or (src in own and own[0] != src) or (tgt in own and own[-1] != tgt) or (src == tgt and src is not None)
+        if src == tgt: tgt = None
+        for end, node, out in ((src, a.get("FromNode"), True), (tgt, a.get("ToNode"), False)):      # out of the inlet of a check valve, or into its outlet from another pipe
+            f = flow_ends.get(end)
+            if f and node and end not in own and f[0] != f[1] and node == f[0 if out else 1]: unsure = True
+        chain = [src, *(i for i in own if i not in (src, tgt)), tgt]
+        lines = [[q for q in (_xy(x) for x in c if x.tag == "Coordinate") if q] for c in elem if c.tag == "CenterLine"]
+        lines = [c for c in lines if c]
+        for k, (u, v) in enumerate(zip(chain, chain[1:])):
+            cid = f"{name}.{k}"
+            raw_conns.append([cid, u, v, a.get("FluidCode") or svc, a.get("LineNumber") or line, dual or unsure or not _one_way(a.get("FlowDirection"))])
+            if lines and u is None and k == 0: loose.append((raw_conns[-1], 1, lines[0][0]))
+            if lines and v is None and k == len(chain) - 2: loose.append((raw_conns[-1], 2, lines[-1][-1]))
+
+    def walk(elem, up="", sys_line=None, sys_svc=None, parent_eq=None):
+        tag = elem.tag
+        if tag in ("ShapeCatalogue", "Presentation", "GenericAttributes") or not isinstance(tag, str): return       # the catalogue holds pictures of valves, not valves
         attrs = _proteus_attrs(elem)
         eid = attrs.get("ID")
         cls = attrs.get("ComponentClass") or ""
-        cur_eq, cur_line, cur_svc, cur_dual = parent_eq, sys_line, sys_svc, seg_dual
-        if eid and tag in ("Equipment", "Nozzle", "PipeOffPageConnector", "PipingComponent"):
-            seen_ids[eid] += 1
-        if tag == "Equipment" and eid:
-            equipment[eid] = (cls or "Equipment", attrs.get("TagName") or None, attrs)
-            cur_eq = eid
+        cur_eq, cur_line, cur_svc = parent_eq, sys_line, sys_svc
+        if eid and tag in ("Equipment", "Nozzle", *ON_PIPE): seen_ids[eid] += 1
+        if eid and tag in ("Nozzle", *ON_PIPE):
+            for q in (_xy(elem), *(_xy(n) for n in elem.iterfind("ConnectionPoints/Node"))):
+                if q: spots[eid].append(q)
+        if tag == "Equipment" and eid and up == "PipingComponent":
+            return                                                      # an actuator or a spring, read with its valve
+        elif tag == "Equipment" and eid and up != "PipingNetworkSegment":
+            own = cls in CLASS_MAP and CLASS_MAP[cls][1] == "equipment"
+            if parent_eq and not (own and attrs.get("TagName")): nozzle_owner[eid] = parent_eq       # a chamber or an impeller: a pipe to it is a pipe to the equipment
+            else:
+                equipment[eid] = (cls or "Equipment", attrs.get("TagName") or None, attrs)
+                cur_eq = eid
         elif tag == "Nozzle" and eid:
-            if parent_eq:
-                nozzle_owner[eid] = parent_eq
+            if parent_eq: nozzle_owner[eid] = parent_eq
             else:
                 warnings.append(f"nozzle '{eid}' has no parent equipment: treated as non-passing")
                 items[eid] = ("orphan_nozzle", attrs, 0, sys_svc)
         elif tag == "PipingNetworkSystem":
-            cur_line = attrs.get("LineNumber") or attrs.get("LineNumberAssignmentClass") or attrs.get("TagName") or sys_line
-            cur_svc = attrs.get("FluidCode") or attrs.get("FluidCodeAssignmentClass") or sys_svc
+            cur_line = attrs.get("LineNumber") or attrs.get("TagName") or sys_line
+            cur_svc = attrs.get("FluidCode") or sys_svc
         elif tag == "PipingNetworkSegment":
             cur_line = attrs.get("LineNumber") or sys_line
-            cur_svc = attrs.get("FluidCode") or attrs.get("FluidCodeAssignmentClass") or sys_svc
-            cur_dual = seg_dual or not _one_way(attrs.get("FlowDirection"))
-        elif tag == "PipeOffPageConnector" and eid:
+            cur_svc = attrs.get("FluidCode") or sys_svc
+            both = _norm(attrs.get("DualFlow") or attrs.get("Dual_Flow") or "") in TRUE_VALS
+            for ch in elem.iterfind("PipingComponent"):
+                f = ch.find("ConnectionPoints")
+                if CLASS_MAP.get(ch.get("ComponentClass"), "  ")[1] == "check" and f is not None: flow_ends[ch.get("ID")] = f.get("FlowIn"), f.get("FlowOut")
+            runs.append((elem, cur_line, cur_svc, both or not _one_way(attrs.get("FlowDirection"))))
+        elif tag in ("PipeOffPageConnector", "PipeConnectorSymbol") and eid:
             said = {(m[1] or m[2]) for m in (re.match(r"flow(in|out)|(in|out)(?:let|flow|coming|going|put)?$", _norm(x)) for x in (cls, attrs.get("FlowDirection", ""))) if m}
             flow = said.pop() if len(said) == 1 else None
             ref_obj, ref_num, ref_dwg = None, attrs.get("ReferencedConnectorNumber") or "", attrs.get("ReferencedDrawingNumber") or ""
             for ch in elem:
-                ctag = _local(ch.tag)
-                if ctag == "Association" and "cross" in (ch.get("Type") or "").lower():
+                if ch.tag == "Association" and "cross" in (ch.get("Type") or "").lower():
                     ref_obj = ch.get("ItemID")
-                elif ctag == "CrossPageConnection":
+                elif ch.tag == "CrossPageConnection":
                     ref_obj = ch.get("LinkedPersistentID") or ch.get("ItemID")
                     ref_num = ch.get("TagName") or ref_num
                     ref_dwg = ch.get("DrawingNumber") or ref_dwg
+                elif ch.tag == "PipeOffPageConnectorReference":
+                    d = _proteus_attrs(ch)
+                    ref_num, ref_dwg = d.get("ReferencedConnectorNumber") or ref_num, d.get("ReferencedDrawingNumber") or ref_dwg
             opcs[eid] = {
-                "cls": cls or "PipeOffPageConnector", "flow": flow,
+                "cls": cls or tag, "flow": flow,
                 "service": attrs.get("FluidCode") or cur_svc,
                 "num": attrs.get("PipeConnectorNumber") or attrs.get("TagName") or "",
                 "dwg": attrs.get("DrawingNumber") or "",
                 "ref_obj": ref_obj, "ref_num": ref_num, "ref_dwg": ref_dwg,
             }
-        elif tag == "PipingComponent" and eid:
-            items[eid] = (cls or "PipingComponent", attrs, 2, cur_svc)
+        elif tag == "PropertyBreak" and eid:
+            items[eid] = ("PropertyBreak", {}, 2, cur_svc)
+        elif tag in ("PipingComponent", "Equipment") and eid:
+            items[eid] = (cls or tag, attrs, 2, cur_svc)
+            if any(ch.tag in ("Equipment", "Component") and ch.get("ComponentClass") in ACTUATORS for ch in elem): actuated_by.setdefault(eid, None)
+        elif tag == "ActuatingSystem":
+            for ref in elem.iterfind("ActuatingSystemComponent/Association"):
+                if _norm(ref.get("Type") or "") == "refersto" and ref.get("ItemID"): actuated_by[ref.get("ItemID")] = attrs.get("ActuatingSystemNumber") or None
         elif tag in ("ProcessInstrument", "ProcessInstrumentationFunction"):
-            if attrs.get("TagName"):
-                pif_tags.add(attrs["TagName"])
-        elif tag == "Connection":
-            raw_conns.append((eid or f"conn_{len(raw_conns)}", attrs.get("FromID"), attrs.get("ToID"), attrs.get("FluidCode") or cur_svc, attrs.get("LineNumber") or cur_line, cur_dual or not _one_way(attrs.get("FlowDirection"))))
+            if attrs.get("TagName"): pif_tags.add(attrs["TagName"])
+        elif tag == "Coordinate" and up == "CenterLine" and _xy(elem): xs.append(_xy(elem))
         for ch in elem:
-            walk(ch, cur_line, cur_svc, cur_dual, cur_eq)
+            walk(ch, tag, cur_line, cur_svc, cur_eq)
 
+    runs = []
     walk(root)
+    for run in runs: segment(*run)
+
+    # A file may leave out an end of a pipe. The pipe is still drawn up to it: join what lies at exactly the same place, not confirmed.
+    if loose and xs:
+        tol = 1e-3 * max(max(q[k] for q in xs) - min(q[k] for q in xs) for k in (0, 1))
+        joined = 0
+        for i, (conn, side, at) in enumerate(loose):
+            if conn[side]: continue
+            near = {n for n, qs in spots.items() if n not in conn and any(_apart(at, q) <= tol for q in qs)}
+            other = [x for j, x in enumerate(loose) if j != i and x[0] is not conn and not x[0][x[1]] and _apart(at, x[2]) <= tol]
+            if len(near) == 1: conn[side] = near.pop()
+            elif not near and other:
+                nid = f"_joint_{conn[0]}_{side}"
+                items[nid] = ("PipeFitting", {}, 2, conn[3]); conn[side] = nid
+                for x in other: x[0][x[1]], x[0][5] = nid, True
+            else: continue
+            conn[5] = True; joined += 1
+        if joined: warnings.append(f"{joined} pipe end(s) are not written in the file and were joined by their place on the drawing: marked unconfirmed")
+    raw_conns[:] = [tuple(c) for c in raw_conns]
+    if not_placed: warnings.append(f"{not_placed} item(s) stand in a pipe segment but in none of its connections: left out of the pipe")
+
     for eid, n in sorted(seen_ids.items()):
         if n > 1:
             warnings.append(f"duplicate Proteus ID '{eid}' ({n} occurrences)")
@@ -800,8 +901,8 @@ def _read_proteus(root):
 
     raw_tags = {}
     for iid, (cls, d, _, _) in items.items():
-        t = d.get("TagName") or d.get("PipingComponentName") or (d.get("PositionNumber") if cls in RELIEF_TAG_CLASSES else None)
-        if t:
+        t = d.get("TagName") or d.get("PipingComponentName") or (d.get("PositionNumber") if cls in RELIEF_TAG_CLASSES else None) or actuated_by.get(iid) or d.get("Tag")
+        if t and "?" not in t:                                          # "HV-?" is a tag that nobody has filled in
             raw_tags[iid] = t
     tag_counts = collections.Counter(raw_tags.values())
     for t, n in sorted(tag_counts.items()):
@@ -812,12 +913,12 @@ def _read_proteus(root):
         if cls == "orphan_nozzle":
             nodes[iid] = {"id": iid, "tag": d.get("TagName") or None, "kind": "orphan_nozzle", "role": "boundary", "closed": False, "ok": False}
             continue
-        kind, role, closed, pos_ok = _resolve_component(cls, d, ncount, False, unknown_counts, bare_operated)
+        kind, role, closed, pos_ok, stated = _resolve_component(cls, d, ncount, iid in actuated_by, unknown_counts, bare_operated)
         rt = raw_tags.get(iid)
         t = rt if rt and tag_counts[rt] == 1 else None
         if cls in ("InlineMeasuringElement", "FlowElement") and t:
             inline_tags.add(t)
-        nodes[iid] = {"id": iid, "tag": t, "kind": kind, "role": role, "closed": closed, "locked": _locked(d), "ok": pos_ok and not kind.startswith("unknown:")}
+        nodes[iid] = {"id": iid, "tag": t, "kind": kind, "role": role, "closed": closed, "locked": _locked(d), "stated": stated, "ok": pos_ok and not kind.startswith("unknown:")}
 
     if "blind" in bare_operated:
         warnings.append(f"spectacle blind ({bare_operated.count('blind')}): the file does not say whether it is open or closed, read as open and not confirmed")

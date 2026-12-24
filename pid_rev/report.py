@@ -17,7 +17,7 @@ T = {
         "device": "relief device was {}, now {}", "other": "{}: direct path before {}, now {}", "other_sure": "{}: direct path before {}, now {} on confirmed lines", "s_open": "open", "s_blockable": "through valves that can be shut", "s_closed": "through a closed valve", "s_more": "through more closed valves", "s_none": "gone",
         "doubt": "the better way rests on an unconfirmed line; on confirmed lines only: {}",
         "out": "way out of the relief device", "o_open": "open", "o_blockable": "through valves that can be shut", "o_closed": "through a valve drawn closed", "o_none": "not found on the drawing", "new_device": "new relief device",
-        "new_item": "new on the drawing",
+        "new_item": "new on the drawing", "trapped": "piping can now be shut in by {}, with no relief device on it", "around": "around {}", "one_way": "one way",
         "drop": "no longer the first manual valve of a branch", "add": "new first manual valve of a branch", "gap": "no manual valve any more on the way to", "closedgap": "manual valve now on the way to", "blind": "a blind was replaced by a valve",
         "far_gone": "no relief path left; before, only through more than 3 valves", "far": "relief device only reachable through more than 3 valves, path got better", "far_worse": "relief device only reachable through more than 3 valves, path got worse",
         "re": "same valve description, but a valve on this line was added or removed: check which one to lock",
@@ -26,7 +26,8 @@ T = {
                 "one_service": "two lines in and two lines out carry the same service, so its pressure sides cannot be told apart",
                 "unconfirmed_path": "its relief path in the new revision rests on an unconfirmed reading",
                 "unconfirmed_out": "the way out of this relief device in the new revision rests on an unconfirmed reading or on a line that leaves the drawing",
-                "nothing_in_common": "the two drawings have no equipment in common: relief paths and isolation points were not compared"}},
+                "nothing_in_common": "the two drawings have no equipment in common: relief paths and isolation points were not compared",
+                "trapped_unsure": "piping between these can now be shut in, unless the unconfirmed relief device or line on it is real"}},
     "vi": {
         "title": "Soát hai phiên bản P&ID", "relief": "Đường tới van an toàn cần kiểm", "iso": "Điểm cô lập cần kiểm", "str": "Thay đổi trên bản vẽ", "no": "Chưa kiểm được",
         "none": "Không thấy mục nào.",
@@ -36,7 +37,7 @@ T = {
         "device": "van an toàn trước là {}, nay là {}", "other": "{}: đường nối trực tiếp trước {}, nay {}", "other_sure": "{}: đường nối trực tiếp trước {}, nay {} nếu chỉ tính đường đã xác nhận", "s_open": "thông suốt", "s_blockable": "đi qua van có thể đóng", "s_closed": "đi qua van đang đóng", "s_more": "đi qua nhiều van đóng hơn", "s_none": "không còn",
         "doubt": "đường tốt hơn dựa vào một đường nối chưa xác nhận; nếu chỉ tính đường đã xác nhận: {}",
         "out": "đường xả ra của van an toàn", "o_open": "thông suốt", "o_blockable": "đi qua van có thể đóng", "o_closed": "đi qua van đang vẽ đóng", "o_none": "không thấy trên bản vẽ", "new_device": "van an toàn mới",
-        "new_item": "mới có trên bản vẽ",
+        "new_item": "mới có trên bản vẽ", "trapped": "có đoạn ống nay có thể bị nhốt kín bởi {}, trên đó không có van an toàn", "around": "quanh {}", "one_way": "một chiều",
         "drop": "không còn là van tay đầu nhánh", "add": "van tay đầu nhánh mới", "gap": "không còn van tay trên đường tới", "closedgap": "nay đã có van tay trên đường tới", "blind": "một bích chặn bị thay bằng van",
         "far_gone": "không còn đường tới van an toàn; trước đây chỉ tới được qua hơn 3 van", "far": "chỉ tới được van an toàn qua hơn 3 van, đường đi tốt hơn trước", "far_worse": "chỉ tới được van an toàn qua hơn 3 van, đường đi xấu hơn trước",
         "re": "mô tả van không đổi nhưng tuyến này có van được thêm hoặc bớt: kiểm lại phải khoá van nào",
@@ -45,7 +46,8 @@ T = {
                 "one_service": "hai đường vào và hai đường ra ghi cùng một lưu chất nên không tách được các phía áp lực",
                 "unconfirmed_path": "đường tới van an toàn ở bản mới dựa vào phần đọc chưa được xác nhận",
                 "unconfirmed_out": "đường xả ra của van an toàn này ở bản mới dựa vào phần đọc chưa được xác nhận hoặc đường ống đi ra ngoài bản vẽ",
-                "nothing_in_common": "hai bản vẽ không có thiết bị chung: chưa so đường tới van an toàn và điểm cô lập"}},
+                "nothing_in_common": "hai bản vẽ không có thiết bị chung: chưa so đường tới van an toàn và điểm cô lập",
+                "trapped_unsure": "đoạn ống giữa các van này nay có thể bị nhốt kín, trừ khi van an toàn hoặc đường ống chưa xác nhận trên đó là có thật"}},
 }
 
 # Fixed words inside a finding. Whole words only, so that a tag such as "added_valve" or "X-lost" stays as printed.
@@ -58,7 +60,7 @@ VI.sort(key=lambda p: -len(p[0]))      # longest first
 WORDS = re.compile(r"(?<![\w-])(%s)(?![\w-])" % "|".join(re.escape(a) for a, _ in VI))
 MAX_WARNINGS = 10
 
-SECTIONS = (("relief", ("relief", "discharge", "new_items")), ("iso", ("isolation",)), ("str", ("structure",)))
+SECTIONS = (("relief", ("relief", "discharge", "new_items", "trapped")), ("iso", ("isolation",)), ("str", ("structure",)))
 
 
 def joined(xs): return "; ".join(("%d × " % n if n > 1 else "") + x for x, n in collections.Counter(xs).items())
@@ -97,6 +99,9 @@ def row(key, x, lang="en"):
         serves = " (%s)" % t["for"].format(", ".join(x["serves"])) if x["serves"] else ""
         return x["worse"], "%s%s: %s%s: %s%s %s%s%s%s" % (_label(x["tag"], lang), serves, "" if x["old"] else t["new_device"] + ", ", t["out"], was, t["now"], t["o_" + x["new"]], via, doubt(lambda s: t["o_" + s]), tail)
     if key == "new_items": return "closed" in (x["new"], x["if_unconfirmed_is_wrong"]) or x["kind"] in POSITIVE or (x["new"] == "none" and x["kind"] not in MACHINE), "%s%s: %s; %s%s%s" % (x["tag"], side, t["new_item"], say_state(x["new"]), via, doubt(say_state) + tail)
+    if key == "trapped":
+        valves = "; ".join(_label(v, lang) + (" (%s)" % t["one_way"] if v in x["one_way"] else "") for v in x["valves"])
+        return False, t["trapped"].format(valves) + (" (%s)" % t["around"].format(", ".join(x["around"])) if x["around"] else "") + (" [%s]" % ", ".join(x["lines"]) if x["lines"] else "") + tail
     if key == "isolation":
         parts = ["%s: %s" % (t[k], listed(x[f])) for k, f in (("add", "add"), ("drop", "drop"), ("gap", "open_new"), ("closedgap", "open_gone")) if x[f]]
         return x["worse"], "%s: %s%s" % (x["tag"], "; ".join(parts + [t["re"]] * x["recheck"] + [t["blind"]] * x["blind_lost"]), tail)
@@ -117,7 +122,7 @@ def lines(r, lang="en", limit=MAX_WARNINGS):
     """[(heading, [(urgent, text)])]"""
     t, out = T[lang], []
     for name, keys in SECTIONS:
-        rows = [row(k, x, lang) for k in keys for x in r[k] if not (k == "relief" and x["far"])]
+        rows = [row(k, x, lang) for k in keys for x in r.get(k, ()) if not (k == "relief" and x["far"])]
         if name == "relief":
             far = [x for x in r["relief"] if x["far"]]
             for head, worse in (("far_gone", True), ("far_worse", True), ("far", False)):

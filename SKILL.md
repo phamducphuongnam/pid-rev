@@ -26,7 +26,8 @@ python3 -m pid_rev OLD NEW -o report.html --json result.json
 Use absolute paths. With two pid-to-kg readings, add `--pages OLD_PAGES NEW_PAGES` (the `pages` folders in its work folders): the report then marks every finding on both drawings. `python3 -m pid_rev --help` lists the other options.
 
 ## 3. Check every finding on the drawings
-Take the lists in `result.json` in this order: `relief`, `discharge`, `new_items`, `isolation`, `structure`. For each finding look at the place on **both** drawings. `marks` holds the item ids to look for; with `--pages` the report shows the places side by side.
+Take the lists in `result.json` in this order: `relief`, `discharge`, `new_items`, `trapped`, `isolation`, `structure`. For each finding look at the place on **both** drawings. `marks` holds the item ids to look for; with `--pages` the report shows the places side by side.
+- `trapped` is a piece of pipe that closed valves can now shut in, with no relief device on it. The drawing does not say whether it holds liquid or can warm up: ask the engineer.
 - Check the valve, its normal position, and the line number on each side of a relief valve.
 - Misread: correct that reading in pid-to-kg, rebuild, run again. A DEXPI file is corrected in the CAD system. Never edit `result.json`.
 - Still unclear: keep the finding and tell the user what you could not read.
@@ -35,7 +36,7 @@ Take the lists in `result.json` in this order: `relief`, `discharge`, `new_items
 Do not drop a finding because it looks unimportant.
 
 ## 4. Report
-Relief findings first: which equipment, which side, before, after, which valve, which line. Then isolation points. Then the other changes, briefly. Give the path of the report.
+Relief findings first: which equipment, which side, before, after, which valve, which line. Then pipe that can be shut in without relief. Then isolation points. Then the other changes, briefly. Give the path of the report.
 
 - Write "to check", not "unsafe" and not "safe". An empty list means nothing was found on these drawings, not that the change is safe.
 - State what is not covered: relief sizing, valve positions in the field, interlocks, locks that are not drawn, electrical and other energy sources.

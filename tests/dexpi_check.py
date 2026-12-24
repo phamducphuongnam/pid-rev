@@ -191,6 +191,73 @@ SYNTH_PROTEUS = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+# The way CAD systems really write it (DEXPI 1.2/1.3): one Connection per segment that names only the two ends; the items in between stand
+# in the segment in the order they are drawn. Also: a catalogue of symbols, nested equipment parts, actuators, signal lines, open ends.
+CAD_PROTEUS = """<?xml version="1.0" encoding="UTF-8"?>
+<PlantModel>
+  <ShapeCatalogue>
+    <Equipment ID="S1" ComponentClass="Vessel" TagName="SYMBOL"><Nozzle ID="S2" ComponentClass="Nozzle"/></Equipment>
+    <PipingComponent ID="S3" ComponentClass="GateValve" TagName="SYMBOL-V"/>
+  </ShapeCatalogue>
+  <Equipment ID="E1" ComponentClass="Vessel">
+    <GenericAttributes><GenericAttribute Name="TagNameAssignmentClass" Value="V-20"/></GenericAttributes>
+    <Equipment ID="E1C" ComponentClass="Chamber"><Nozzle ID="N1" ComponentClass="Nozzle"/></Equipment>
+    <Nozzle ID="N2" ComponentClass="Nozzle"/>
+  </Equipment>
+  <PipingNetworkSystem ID="SYS">
+    <GenericAttributes><GenericAttribute Name="LineNumberAssignmentClass" Value="4711"/></GenericAttributes>
+    <PipingNetworkSegment ID="SG1">
+      <CenterLine><Coordinate X="0" Y="0"/><Coordinate X="10" Y="0"/></CenterLine>
+      <Connection FromID="N1" FromNode="1" ToID="T1" ToNode="1"/>
+      <PipingComponent ID="A1" ComponentClass="BallValve"><GenericAttributes><GenericAttribute Name="PipingComponentNameAssignmentClass" Value="HV-1"/></GenericAttributes></PipingComponent>
+      <PipingComponent ID="A2" ComponentClass="GlobeValve" TagName="FV-2"><Equipment ID="A2D" ComponentClass="Diaphragm"/></PipingComponent>
+      <PipingComponent ID="A3" ComponentClass="GlobeValve" TagName="FV-3"/>
+      <PropertyBreak ID="PB"/>
+      <PipingComponent ID="T1" ComponentClass="PipeTee"/>
+    </PipingNetworkSegment>
+    <PipingNetworkSegment ID="SG2">
+      <CenterLine><Coordinate X="10" Y="0"/><Coordinate X="10" Y="50"/></CenterLine>
+      <Connection FromID="T1" ToID="R1"/>
+      <PipingComponent ID="R1" ComponentClass="AngleSafetyValve" TagName="PSV-20"/>
+    </PipingNetworkSegment>
+    <PipingNetworkSegment ID="SG3">
+      <CenterLine><Coordinate X="10" Y="0"/><Coordinate X="100" Y="0"/></CenterLine>
+      <Connection FromID="T1" ToID=""/>
+      <PipingComponent ID="A4" ComponentClass="GateValve" TagName="HV-4"/>
+    </PipingNetworkSegment>
+    <PipingNetworkSegment ID="SG4">
+      <CenterLine><Coordinate X="100" Y="0"/><Coordinate X="200" Y="0"/></CenterLine>
+      <Connection FromID="" ToID="OP"/>
+      <PipeConnectorSymbol ID="OP" ComponentClass="FlowOutPipeConnectorSymbol"/>
+    </PipingNetworkSegment>
+  </PipingNetworkSystem>
+  <ActuatingSystem ID="AS"><ActuatingSystemComponent ID="ASC"><Association Type="refers to" ItemID="A3"/></ActuatingSystemComponent></ActuatingSystem>
+  <InformationFlow ID="IF"><Connection FromID="A3" ToID="E1"/></InformationFlow>
+</PlantModel>
+"""
+
+
+def check_cad_proteus():
+    with tempfile.TemporaryDirectory() as td:
+        p = pathlib.Path(td) / "cad.xml"
+        p.write_text(CAD_PROTEUS, encoding="utf-8")
+        g = read_dexpi(p)
+        N, pairs = g["nodes"], [(e["a"], e["b"]) for e in g["edges"]]
+        assert not {"S1", "S2", "S3", "E1C", "A2D"} & set(N), sorted(N)                 # no symbol, no equipment part, no actuator
+        assert N["E1"]["tag"] == "V-20" and N["A1"]["tag"] == "HV-1"
+        for pair in (("E1", "A1"), ("A1", "A2"), ("A2", "A3"), ("A3", "PB"), ("PB", "T1"), ("T1", "R1"), ("T1", "A4")): assert pair in pairs, (pair, pairs)
+        assert ("E1", "T1") not in pairs and ("A3", "E1") not in pairs                  # never past the valves, never along a signal line
+        assert N["A2"]["role"] == "powered" and N["A3"]["role"] == "powered" and N["A1"]["role"] == "manual"
+        assert {e["line"] for e in g["edges"]} == {"4711"}
+        joint = [e for e in g["edges"] if e["b"].startswith("_joint_") or e["a"].startswith("_joint_")]
+        assert len(joint) == 2 and not any(e["ok"] for e in joint), joint               # open ends at one place: joined, not confirmed
+        assert any("joined by their place" in w for w in g["warnings"]), g["warnings"]
+        net = Net(g)
+        r = net.relief("E1", net.sides("E1")[""])
+        assert r["device"] == "R1" and set(r["valves"]) >= {"A1", "A2", "A3"}, r
+    print("  PASS: Proteus XML as CAD systems write it (valves inside a segment, symbols, actuators, open ends)")
+
+
 def check_synthetic():
     print("\n=== Synthetic DEXPI 2.0.1 & Proteus tests ===")
     with tempfile.TemporaryDirectory() as td:
@@ -396,6 +463,7 @@ def main():
     ap.add_argument("--ref", help="path to the official DEXPI 2.0.1 reference_pid.xml, which is not shipped here")
     args = ap.parse_args()
     check_example(ROOT / "examples")
+    check_cad_proteus()
     check_synthetic()
     if args.ref:
         check_reference(args.ref)

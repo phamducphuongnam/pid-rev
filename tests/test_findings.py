@@ -486,6 +486,68 @@ def dexpi(items, pipes, equipment="", segment="", root="<Model>"):
         return load(path)
 
 
+class ShutIn(unittest.TestCase):
+    def test_piping_added_to_a_section_with_the_same_valves(self):
+        rest, services = ("T1 > PSV-1 > FLARE", "P-1 > CV-2 > P-2 > HV-2 > T2"), {"T1": "p", "T2": "p"}
+        r = result(graph("P-1 > T1 > CV-1 > V-1", *rest, services=services), graph("P-1 > T1 > HV-1 > CV-1 > V-1", *rest, services=services))
+        self.assertEqual([x["valves"] for x in r["trapped"]], [["HV-1", "CV-2", "HV-2"]])
+
+    def trapped(self, old, new): return [(sorted(x["valves"]), x["one_way"], x["around"]) for x in result(old, new)["trapped"]]
+
+    OLD = ("V-1 > P-1 > HV-1 > V-2",)
+
+    def test_check_valve_before_a_pump(self):
+        new = graph("V-1 > CV-1 > P-1 > HV-1 > V-2")
+        self.assertEqual(self.trapped(graph(*self.OLD), new), [(["CV-1", "HV-1"], ["CV-1"], ["P-1"])])
+        text = " ".join(x for _, rows in lines(result(graph(*self.OLD), new)) for _, x in rows)
+        self.assertIn("can now be shut in by CV-1 (one way); HV-1, with no relief device on it (around P-1)", text)
+        self.assertEqual(self.trapped(new, new), [])
+        self.assertEqual(self.trapped(new, graph(*self.OLD)), [])
+
+    def test_check_valve_the_other_way_lets_it_out(self):
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > V-2"), graph("V-1 > HV-1 > CV-1 > V-2")), [])
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > V-2"), graph("V-1 > CV-1 > HV-1 > V-2")), [(["CV-1", "HV-1"], ["CV-1"], [])])
+
+    def test_a_relief_device_on_the_piping(self):
+        safe = graph("V-1 > HV-1 > T1 > HV-2 > V-2", "T1 > PSV-1 > FLARE")
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > T1 > V-2", "T1 > PSV-1 > FLARE"), safe), [])
+        self.assertEqual(self.trapped(safe, graph("V-1 > HV-1 > T1 > HV-2 > V-2")), [(["HV-1", "HV-2"], [], [])])      # it was taken away
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > V-2"), graph("V-1 > HV-1 > T1 > HV-2 > V-2", "PSV-1 > T1")), [(["HV-1", "HV-2"], [], [])])     # nothing leaves backwards through its outlet
+
+    def test_a_relief_device_beyond_the_pump_does_not_count(self):
+        self.assertEqual(self.trapped(graph("V-1 > P-1 > T1 > HV-1 > V-2", "T1 > PSV-1 > FLARE"), graph("V-1 > HV-2 > P-1 > T1 > HV-1 > V-2", "T1 > PSV-1 > FLARE")), [(["HV-1", "HV-2"], [], ["P-1"])])
+
+    def test_the_other_side_of_an_exchanger(self):
+        s = {"L1": "steam", "L2": "steam", "L3": "CW", "L4": "CW"}
+        old = graph("V-1 > L1 > E-1 > L2 > PSV-1 > FLARE", "V-2 > L3 > E-1 > L4 > V-3", services=s)
+        new = graph("V-1 > L1 > E-1 > HV-1 > L2 > PSV-1 > FLARE", "V-2 > L3 > HV-2 > E-1 > HV-3 > L4 > V-3", services=s)
+        self.assertEqual(self.trapped(old, new), [(["HV-2", "HV-3"], [], ["E-1"])])
+
+    def test_known_valves_around_something_else(self):
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > HV-2 > V-2", "V-1 > P-1 > V-2"), graph("V-1 > HV-1 > P-1 > HV-2 > V-2")), [(["HV-1", "HV-2"], [], ["P-1"])])
+        s = {"L1": "CW", "L2": "CW"}
+        self.assertEqual(self.trapped(graph("V-1 > L1 > HV-1 > HV-2 > E-1 > L2 > V-2", services=s), graph("V-1 > L1 > HV-1 > E-1 > HV-3 > L2 > V-2", services=s)), [(["HV-1", "HV-3"], [], ["E-1"])])
+
+    def test_open_ends_are_not_shut_in(self):
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > V-2"), graph("V-1 > HV-1 > T1 > HV-2 > V-2", "T1 > FLARE")), [])
+        self.assertEqual(self.trapped(graph("V-1 > HV-1 > V-2"), graph("V-1 > HV-1 > T1 > HV-2 > V-2", "T1 > T2")), [])
+
+    def test_known_piping_is_not_said_again(self):
+        old = graph("V-1 > HV-1 > T1 > HV-2 > V-2")
+        self.assertEqual(self.trapped(old, graph("V-1 > HV-1 > T1 > T2 > HV-2 > V-2", "T2 > HV-3 > V-3")), [])
+        self.assertEqual(self.trapped(old, graph("V-1 > HV-9 > T1 > HV-2 > V-2")), [])                             # only another number
+        self.assertEqual(self.trapped(old, graph("V-1 > HV-1! > T1 > HV-2 > V-2")), [])
+
+    def test_untagged_valves(self):
+        self.assertEqual(len(self.trapped(graph("V-1 > V-2"), graph("V-1 > ~HV1 > ~HV2 > V-2"))), 1)
+        same = graph("V-1 > ~HV1 > ~HV2 > V-2")
+        self.assertEqual(self.trapped(same, same), [])
+
+    def test_unconfirmed_relief_device(self):
+        r = result(graph("V-1 > HV-1 > T1 > V-2"), graph("V-1 > HV-1 > T1 > HV-2 > V-2", "T1 > PSV-1 > FLARE", items={"PSV-1": {"confidence": 0.3}}))
+        self.assertEqual((r["trapped"], [x for x in r["not_checked"] if x["why"] == "trapped_unsure"]), ([], [{"tag": "HV-1 + HV-2", "why": "trapped_unsure"}]))
+
+
 PSV = {"PSV": ("SafetyValve", {"PositionNumber": "PSV-1"})}
 
 
