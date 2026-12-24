@@ -163,6 +163,23 @@ class ReliefDevices(unittest.TestCase):
         self.assertEqual([(x["tag"], x["new"]) for x in r["new_items"]], [("V-2", "closed")])
         self.assertTrue(any("V-2" in x for x in urgent(r)))
 
+    def test_new_equipment_on_an_unconfirmed_path_is_not_silent(self):
+        old, runs = graph("V-1 > PSV-9 > FLARE"), ("V-1 > PSV-9 > FLARE", "V-2 > PSV-1 > FLARE")
+        for edge in ({"attributes": {"flow_direction": "unknown"}}, {"confidence": 0.2}):
+            r = result(old, graph(*runs, flows={("V-2", "PSV-1"): edge}))
+            self.assertEqual([(x["tag"], x["why"]) for x in r["not_checked"]], [("V-2", "unconfirmed_path")])
+        r = result(old, graph(*runs))
+        self.assertEqual((r["new_items"], r["not_checked"]), ([], []))
+
+    def test_new_relief_device_with_an_unconfirmed_way_out_is_not_silent(self):
+        old, runs = graph("V-1 > PSV-9 > FLARE"), ("V-1 > PSV-9 > FLARE", "V-1 > PSV-1 > FLARE")
+        r = result(old, graph(*runs, flows={("PSV-1", "FLARE"): {"confidence": 0.2}}))
+        self.assertEqual([(x["tag"], x["why"]) for x in r["not_checked"]], [("PSV-1", "unconfirmed_out")])
+        self.assertEqual(result(old, graph(*runs))["not_checked"], [])
+
+    def test_a_pdf_is_refused_in_plain_words(self):
+        with self.assertRaisesRegex(ValueError, "DEXPI XML"): load("drawing.PDF")
+
     def test_pump_suction_of_a_new_pump_is_no_finding(self):
         r = result(graph("V-1 > V-2"), graph("V-1 > V-2", "V-1 > P-1 > PSV-1"))
         self.assertEqual(r["new_items"], [])

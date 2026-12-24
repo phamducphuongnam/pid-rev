@@ -131,6 +131,8 @@ def read_pidkg(g):
 def load(path):
     """Read a pid-to-kg graph.json or a DEXPI / Proteus XML file."""
     path = pathlib.Path(path)
+    if path.suffix.lower() in (".pdf", ".dwg", ".dxf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"):
+        raise ValueError("%s: PDF, image, DWG and DXF files are not read. Export the drawing as DEXPI XML or Proteus XML, or pass a graph.json" % path)
     if path.suffix.lower() == ".xml":
         from .dexpi import read_dexpi
         try:

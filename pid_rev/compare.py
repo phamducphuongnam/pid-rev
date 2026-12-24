@@ -481,7 +481,11 @@ class _Comparison:
             if b.n[j]["role"] != "equipment": continue
             for s, conns in sorted((b.sides(j) or {"": []}).items()):
                 q = b.relief(j, conns)
-                if q["state"] != "open" and not (b.n[j]["kind"] in MACHINE and s == "suction"):
+                if b.n[j]["kind"] in MACHINE and s == "suction": continue
+                if q["state"] == "open" and not q["ok"]:        # not a finding, but not cleared either
+                    why = {"tag": y, "why": "unconfirmed_path"}
+                    if why not in self.out["not_checked"]: self.out["not_checked"].append(why)
+                elif q["state"] != "open":
                     self.out["new_items"].append({"tag": y, "kind": b.n[j]["kind"], "side": s, "new": q["state"], "valves": [label(b, v) for v in q["valves"]], "new_device": label(b, q["device"]),
                                                   "sure": q["ok"], "marks": {"old": [], "new": _marks(j, q)}})
         self.out["relief"].sort(key=lambda r: (r["far"], not r["worse"], -RANK[r["new"]], r["tag"], r["side"]))
@@ -568,6 +572,7 @@ class _Comparison:
                 if doubt or rank((i, p)) != rank((j, q)): self.out["discharge"].append(self.way_out(k, p, q, i, j, doubt))
             for j, q in now[len(was):]:
                 if q["state"] in ("blockable", "closed"): self.out["discharge"].append(self.way_out(k, None, q, None, j))
+                elif q["state"] == "open" and not q["ok"]: self.out["not_checked"].append({"tag": text(k, sorted(b.lines(j))), "why": "unconfirmed_out"})
         self.out["discharge"].sort(key=lambda r: (not r["worse"], r["tag"]))
 
     def way_out(self, k, p, q, i, j, doubt=None):
