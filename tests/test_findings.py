@@ -51,6 +51,14 @@ def urgent(r): return [x for _, rows in lines(r) for w, x in rows if w]
 
 
 class ReliefDevices(unittest.TestCase):
+    def test_every_closed_way_is_named(self):
+        old = graph("V-1 > PSV-1 > FLARE", "V-1 > line2 > PSV-1")
+        x = result(old, graph("V-1 > HV-1! > PSV-1 > FLARE", "V-1 > HV-2! > PSV-1", "V-1 > HV-3! > P-9"))["relief"][0]
+        self.assertEqual((x["new"], sorted(x["valves"] + x["also_closed"])), ("closed", ["HV-1", "HV-2"]))        # HV-3 leads to no relief device
+        self.assertLessEqual({"HV-1", "HV-2"}, set(x["marks"]["new"]))
+        x = result(old, graph("V-1 > HV-1! > HV-2! > PSV-1 > FLARE"))["relief"][0]
+        self.assertEqual((x["valves"], x["also_closed"]), (["HV-1", "HV-2"], []))                                  # one way, both on it
+
     BOTH = ("V-1 > PSV-1 > FLARE", "V-1 > PSV-2 > FLARE")
 
     def test_way_out_blocked(self):

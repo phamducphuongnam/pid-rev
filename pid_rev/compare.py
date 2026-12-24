@@ -111,6 +111,15 @@ class Net:
             if n["role"] == "equipment" and n["kind"] not in VESSEL | MACHINE and e["service"] is None: sure = False    # stopped for want of a service
         return {**NO_PATH, "ok": sure}
 
+    def also_closed(self, start, conns, way):
+        """Closed valves that block the other ways to a relief device. `way` is the best one and is itself through a closed valve."""
+        if way["state"] != "closed": return []
+        front = _unique(i for (i, _, _), found in self._walk(start, conns, self.through) if self.n[i]["role"] in CLOSABLE and self.n[i]["closed"] and not found[0])
+        def opens(v):       # with every other valve of the front as a wall, does the way through v reach a relief device?
+            wall = lambda i, came, x: (i == v or i not in front) and self.through(i, came, x)
+            return any(self.n[i]["role"] == "relief" and forward is not False for (i, forward, _), _ in self._walk(start, conns, wall))
+        return [v for v in front if v not in way["valves"] and opens(v)]
+
     def near(self, start, conns, confirmed=False):
         """{relief device: best way} for every device reached without passing through another item."""
         ways = {}
@@ -507,13 +516,14 @@ class _Comparison:
                     others.append({"device": label(a, dev), "old": w["state"], "new": v["state"], "valves": [label(b, x) for x in v["valves"]], "confirmed_only": True,
                                    "marks": ([dev], v["valves"] + [v["device"]])})
         if not (d or more or others or doubt): return
+        also = b.also_closed(j, new, q) if new else []
         far = min(len(w["valves"]) if w["device"] else 99 for w in (p, q)) > FAR and not others and not doubt and not (d > 0 and q["state"] == "closed")
         self.out["relief"].append({
             "tag": tag, "side": t or s, "worse": d > 0 or (d == 0 and more > 0) or bool(others or doubt), "old": p["state"], "new": q["state"],
             "old_device": label(a, p["device"]), "new_device": label(b, q["device"]), "same_device": None in (p["device"], q["device"]) or self.device_key(0, p["device"]) == self.device_key(1, q["device"]),
-            "valves": [label(b, v) for v in q["valves"]], "others": [{k: v for k, v in o.items() if k != "marks"} for o in others], "if_unconfirmed_is_wrong": doubt,
+            "valves": [label(b, v) for v in q["valves"]], "also_closed": [label(b, v) for v in also], "others": [{k: v for k, v in o.items() if k != "marks"} for o in others], "if_unconfirmed_is_wrong": doubt,
             "side_gone": new is None, "far": far, "sure": p["ok"] and q["ok"],
-            "marks": {"old": _unique(_marks(i, p) + [x for o in others for x in o["marks"][0]]), "new": _unique(_marks(j, q) + [x for o in others for x in o["marks"][1]])}})
+            "marks": {"old": _unique(_marks(i, p) + [x for o in others for x in o["marks"][0]]), "new": _unique(_marks(j, q) + also + [x for o in others for x in o["marks"][1]])}})
 
     def doubt(self, tag, why, p, q, old, new):
         """The way in the new drawing (q) counts on an unconfirmed reading. State of the best confirmed way if that got worse, else None."""

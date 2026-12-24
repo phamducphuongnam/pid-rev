@@ -485,6 +485,17 @@ def check(job):
                 if got != os_ or got_h != ns_:
                     key = "relief_state_oracle_mismatch"
                     mismatches[key].append((idx, op, t, s, (os_, got), (ns_, got_h)))
+                if ns_ == "closed":         # the closed valves that are named are the whole reason, and each one is part of it
+                    net = Net(h)
+                    way = net.relief(hi, net.sides(hi)[s])
+                    first, also = next(v for v in way["valves"] if h["nodes"][v]["closed"]), net.also_closed(hi, net.sides(hi)[s], way)
+                    counts["closed_ways_checked"] += 1
+                    counts["also_closed"] += len(also)
+                    k = {**h, "nodes": {i: {**n, "closed": n["closed"] and i in (first, *also)} for i, n in h["nodes"].items()}}
+                    if oracle_relief_state(k, ha, hi, s) != "closed": mismatches["closed_valve_not_named"].append((idx, op, t, s, first, also))
+                    for v in also:
+                        k = {**h, "edges": [e for e in h["edges"] if not {e["a"], e["b"]} & ({first, *also} - {v})]}
+                        if oracle_relief_state(k, oracle_adj(k), hi, s) == "none": mismatches["named_valve_leads_nowhere"].append((idx, op, t, s, v))
                 if os_ != ns_:
                     counts["relief_changed"] += 1
                     x = rep_relief.get((t, s))

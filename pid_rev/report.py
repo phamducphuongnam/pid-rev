@@ -13,7 +13,7 @@ T = {
         "none": "Nothing found.",
         "note": "Draft for an engineer to check. Topology read from the two drawings only: no relief sizing, no field valve positions, no electrical or other energy sources. An empty list is not a clearance.",
         "open": "open path to a relief device", "blockable": "relief path passes valves that can be shut", "closed": "relief path passes a valve drawn closed", "no_path": "no relief path found on the drawing",
-        "was": "before:", "now": "now:", "via": "valves on the path", "via_to": "valves on the path to {}", "for": "for {}", "unsure": "rests on an uncertain reading or on a line that leaves the drawing", "side_gone": "the line on this side is gone",
+        "was": "before:", "now": "now:", "via": "valves on the path", "via_to": "valves on the path to {}", "for": "for {}", "unsure": "rests on an uncertain reading or on a line that leaves the drawing", "side_gone": "the line on this side is gone", "also": "also drawn closed, on another way",
         "device": "relief device was {}, now {}", "other": "{}: direct path before {}, now {}", "other_sure": "{}: direct path before {}, now {} on confirmed lines", "s_open": "open", "s_blockable": "through valves that can be shut", "s_closed": "through a closed valve", "s_more": "through more closed valves", "s_none": "gone",
         "doubt": "the better way rests on an unconfirmed line; on confirmed lines only: {}",
         "out": "way out of the relief device", "o_open": "open", "o_blockable": "through valves that can be shut", "o_closed": "through a valve drawn closed", "o_none": "not found on the drawing", "new_device": "new relief device",
@@ -32,7 +32,7 @@ T = {
         "none": "Không thấy mục nào.",
         "note": "Bản nháp để kỹ sư kiểm. Chỉ dựa vào đường nối đọc từ hai bản vẽ: không tính cỡ van an toàn, không biết vị trí van ngoài hiện trường, không xét điện và nguồn năng lượng khác. Danh sách trống không có nghĩa là an toàn.",
         "open": "đường tới van an toàn thông suốt", "blockable": "đường tới van an toàn đi qua van có thể đóng", "closed": "đường tới van an toàn đi qua van đang vẽ đóng", "no_path": "không thấy đường tới van an toàn trên bản vẽ",
-        "was": "trước:", "now": "nay:", "via": "van trên đường", "via_to": "van trên đường tới {}", "for": "cho {}", "unsure": "dựa vào phần đọc chưa chắc hoặc đường ống đi ra ngoài bản vẽ", "side_gone": "đường ống ở phía này không còn",
+        "was": "trước:", "now": "nay:", "via": "van trên đường", "via_to": "van trên đường tới {}", "for": "cho {}", "unsure": "dựa vào phần đọc chưa chắc hoặc đường ống đi ra ngoài bản vẽ", "side_gone": "đường ống ở phía này không còn", "also": "van khác cũng đang vẽ đóng, trên đường khác",
         "device": "van an toàn trước là {}, nay là {}", "other": "{}: đường nối trực tiếp trước {}, nay {}", "other_sure": "{}: đường nối trực tiếp trước {}, nay {} nếu chỉ tính đường đã xác nhận", "s_open": "thông suốt", "s_blockable": "đi qua van có thể đóng", "s_closed": "đi qua van đang đóng", "s_more": "đi qua nhiều van đóng hơn", "s_none": "không còn",
         "doubt": "đường tốt hơn dựa vào một đường nối chưa xác nhận; nếu chỉ tính đường đã xác nhận: {}",
         "out": "đường xả ra của van an toàn", "o_open": "thông suốt", "o_blockable": "đi qua van có thể đóng", "o_closed": "đi qua van đang vẽ đóng", "o_none": "không thấy trên bản vẽ", "new_device": "van an toàn mới",
@@ -86,6 +86,7 @@ def row(key, x, lang="en"):
         parts = []
         if x["old"] != x["new"] or not (x["others"] or x["if_unconfirmed_is_wrong"]): parts.append("%s %s; %s %s%s" % (t["was"], say_state(x["old"]), t["now"], say_state(x["new"]), via))
         elif via: parts.append(via[2:])
+        if x.get("also_closed"): parts.append("%s: %s" % (t["also"], listed(x["also_closed"])))
         if x["side_gone"]: parts.append(t["side_gone"])
         if not x["same_device"]: parts.append(t["device"].format(_label(x["old_device"], lang), _label(x["new_device"], lang)))
         for o, n in collections.Counter((o["device"], o["old"], o["new"], listed(o["valves"]), "other_sure" if o.get("confirmed_only") else "other") for o in x["others"]).items():

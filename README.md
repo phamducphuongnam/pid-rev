@@ -45,6 +45,8 @@ Findings that make things worse come first and are marked `!`. A finding that re
 | PDF or scan | first read it with another tool, for example [PID-to-Knowledge-Graph](https://github.com/ScottDuncanAI/PID-to-Knowledge-Graph), then pass its `graph.json` |
 | Your own reader | build the small dictionary described, with an example, in [`pid_rev/graph.py`](pid_rev/graph.py) and call `pid_rev.compare(old, new)` |
 
+**Where do I get such a file?** Ask whoever runs your P&ID software for a DEXPI or Proteus XML export of both revisions. Not every program or version has one. If there is none, use the PDF route in the table. pid-rev itself does not open PDF, image or DWG files.
+
 `--pages` needs `graph.json`, because the positions of the symbols come from there.
 
 ## Use it from an AI agent
@@ -61,7 +63,7 @@ The repository is also an agent skill: [`SKILL.md`](SKILL.md). The agent reads t
 ## Limits
 - **Topology from the drawing only.** No relief sizing, no set pressures, no thermal expansion, no valve positions in the field, no interlocks, no electrical or other energy sources.
 - **If the reader missed a valve, this tool cannot know.** Uncertain readings are marked. A confident misreading is not.
-- Of several paths to a relief device, the finding names the valves on the best one only. Other paths can be shut or closed too.
+- Of several paths to a relief device, the finding names the valves on the best one. If that one is closed, it also names closed valves that block other paths, but not always all of them: a valve is left out when another closed valve behind it is named or is already on the best path. Other paths that can only be shut are not listed. For new equipment and for discharge paths, only the best path is described.
 - A path to a relief device may run through a control valve or an orifice. Whether that is acceptable protection is for the engineer.
 - A three-way valve under two relief valves is read as a valve that can be shut, even if it is a changeover valve that always leaves one side open.
 - An exchanger drawn with only one line in and one line out, both with the same service name, is read as one side.
@@ -100,6 +102,17 @@ python3 examples/make_example.py                   # writes the example drawings
 python3 tests/score_cases.py answers.json          # score a returned engineer test
 ```
 A bug report is most useful as two short pipe runs, the way [`tests/test_findings.py`](tests/test_findings.py) writes them: `V-1 > HV-1 > PSV-1 > FLARE`.
+
+## MOC review pack (paid, USD 29)
+pid-rev is free and stays complete without it. The pack is for people who want the review sheet for a management of change (MOC) meeting ready-made. It holds a one-file version of this comparison and a second script that turns its result into the sheet:
+
+- one row per finding, with a question for the reviewer and empty cells for answer, action, owner, due date, reviewer and date
+- a CSV that opens in Excel, and a page to print
+- when a later revision arrives, earlier answers are carried over only to findings that are word for word the same, marked "Confirm again"
+
+It reads the same files and has the same limits as above. The sheet script reads the result of the comparison in the pack, not the `--json` file of `pid_rev`. There are no marked drawing pages in the pack. It does not fill in answers or approvals.
+
+You get a ZIP file, under the same Apache-2.0 license. Payment is by PayPal. To buy it or to ask a question first, [open an issue](https://github.com/phamducphuongnam/pid-rev/issues/new) with the title "MOC review pack", and I reply there with the next step. Issues are public: please do not post drawings, plant names, email addresses or payment details.
 
 ## License
 Copyright 2026 Phạm Đức Phương Nam. Licensed under the [Apache License, Version 2.0](LICENSE); see also [NOTICE](NOTICE).
