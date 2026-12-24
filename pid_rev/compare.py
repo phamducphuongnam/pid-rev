@@ -482,12 +482,10 @@ class _Comparison:
             for s, conns in sorted((b.sides(j) or {"": []}).items()):
                 q = b.relief(j, conns)
                 if b.n[j]["kind"] in MACHINE and s == "suction": continue
-                if q["state"] == "open" and not q["ok"]:        # not a finding, but not cleared either
-                    why = {"tag": y, "why": "unconfirmed_path"}
-                    if why not in self.out["not_checked"]: self.out["not_checked"].append(why)
-                elif q["state"] != "open":
+                doubt = self.doubt(y, "unconfirmed_path", None, q, None, lambda: b.relief(j, conns, True))
+                if doubt or q["state"] != "open":
                     self.out["new_items"].append({"tag": y, "kind": b.n[j]["kind"], "side": s, "new": q["state"], "valves": [label(b, v) for v in q["valves"]], "new_device": label(b, q["device"]),
-                                                  "sure": q["ok"], "marks": {"old": [], "new": _marks(j, q)}})
+                                                  "if_unconfirmed_is_wrong": doubt, "sure": q["ok"], "marks": {"old": [], "new": _marks(j, q)}})
         self.out["relief"].sort(key=lambda r: (r["far"], not r["worse"], -RANK[r["new"]], r["tag"], r["side"]))
         self.out["isolation"].sort(key=lambda r: (not r["worse"], r["tag"]))
 
@@ -530,12 +528,14 @@ class _Comparison:
             "marks": {"old": _unique(_marks(i, p) + [x for o in others for x in o["marks"][0]]), "new": _unique(_marks(j, q) + also + [x for o in others for x in o["marks"][1]])}})
 
     def doubt(self, tag, why, p, q, old, new):
-        """The way in the new drawing (q) counts on an unconfirmed reading. State of the best confirmed way if that got worse, else None."""
+        """The way in the new drawing (q) counts on an unconfirmed reading. State of the best confirmed way if that got worse, else None.
+        p is None for an item that is new: it should have an open way."""
         if q["ok"]: return None
-        was, now = p["state"] if p["ok"] else old()["state"], new()["state"]
+        was, now = "open" if p is None else p["state"] if p["ok"] else old()["state"], new()["state"]
         if RANK[now] <= max(RANK[was], RANK[q["state"]]): return None
         if now != "none": return now
-        self.out["not_checked"].append({"tag": tag, "why": why})
+        x = {"tag": tag, "why": why}
+        if x not in self.out["not_checked"] and (p is not None or q["state"] == "open"): self.out["not_checked"].append(x)
 
     def isolation(self, tag, i, j):
         a, b = self.a, self.b
@@ -571,14 +571,14 @@ class _Comparison:
                 doubt = None if RANK[q["state"]] > RANK[p["state"]] else self.doubt(text(k, sorted(b.lines(j))), "unconfirmed_out", p, q, lambda: a.discharge(i, True), lambda: b.discharge(j, True))
                 if doubt or rank((i, p)) != rank((j, q)): self.out["discharge"].append(self.way_out(k, p, q, i, j, doubt))
             for j, q in now[len(was):]:
-                if q["state"] in ("blockable", "closed"): self.out["discharge"].append(self.way_out(k, None, q, None, j))
-                elif q["state"] == "open" and not q["ok"]: self.out["not_checked"].append({"tag": text(k, sorted(b.lines(j))), "why": "unconfirmed_out"})
+                doubt = self.doubt(text(k, sorted(b.lines(j))), "unconfirmed_out", None, q, None, lambda: b.discharge(j, True))
+                if doubt or q["state"] in ("blockable", "closed"): self.out["discharge"].append(self.way_out(k, None, q, None, j, doubt))
         self.out["discharge"].sort(key=lambda r: (not r["worse"], r["tag"]))
 
     def way_out(self, k, p, q, i, j, doubt=None):
         rank = lambda w: (RANK[w["state"]], w["shut"], len(w["valves"]))
         serves = sorted({self.b.name(e) for e, n in self.b.n.items() if n["role"] == "equipment" and j in self.b.near(e, self.b.adj[e])})
-        return {"tag": text(k, sorted(self.b.lines(j))), "serves": serves, "worse": bool(doubt) or q["state"] == "closed" and (p is None or p["state"] == "none") or p is not None and rank(q) > rank(p),
+        return {"tag": text(k, sorted(self.b.lines(j))), "serves": serves, "worse": bool(doubt) and (p is not None or doubt == "closed") or q["state"] == "closed" and (p is None or p["state"] == "none") or p is not None and rank(q) > rank(p),
                 "old": p and p["state"], "new": q["state"], "if_unconfirmed_is_wrong": doubt, "valves": [label(self.b, v) for v in q["valves"]],
                 "sure": q["ok"] and (p is None or p["ok"]), "marks": {"old": [i, *p["valves"]] if p else [], "new": [j, *q["valves"]]}}
 

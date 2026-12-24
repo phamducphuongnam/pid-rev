@@ -177,6 +177,14 @@ class ReliefDevices(unittest.TestCase):
         self.assertEqual([(x["tag"], x["why"]) for x in r["not_checked"]], [("PSV-1", "unconfirmed_out")])
         self.assertEqual(result(old, graph(*runs))["not_checked"], [])
 
+    def test_an_unconfirmed_line_does_not_hide_a_closed_valve_on_a_new_item(self):
+        old, weak = graph("V-1 > PSV-9 > FLARE"), {"confidence": 0.2}
+        r = result(old, graph("V-1 > PSV-9 > FLARE", "V-2 > ~HV! > PSV-1 > FLARE", "V-2 > PSV-1", flows={("V-2", "PSV-1"): weak}))
+        self.assertEqual([(x["tag"], x["new"], x["if_unconfirmed_is_wrong"]) for x in r["new_items"]], [("V-2", "open", "closed")])
+        self.assertTrue(any("V-2" in x and "confirmed lines only" in x for x in urgent(r)))
+        r = result(old, graph("V-1 > PSV-9 > FLARE", "V-1 > PSV-1 > ~HV! > FLARE", "PSV-1 > FLARE", flows={("PSV-1", "FLARE"): weak}))
+        self.assertEqual([(x["tag"], x["new"], x["if_unconfirmed_is_wrong"], x["worse"]) for x in r["discharge"]], [("PSV-1", "open", "closed", True)])
+
     def test_a_pdf_is_refused_in_plain_words(self):
         with self.assertRaisesRegex(ValueError, "DEXPI XML"): load("drawing.PDF")
 

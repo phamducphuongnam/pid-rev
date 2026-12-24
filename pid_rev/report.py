@@ -96,7 +96,7 @@ def row(key, x, lang="en"):
         was = "%s %s; " % (t["was"], t["o_" + x["old"]]) if x["old"] else ""
         serves = " (%s)" % t["for"].format(", ".join(x["serves"])) if x["serves"] else ""
         return x["worse"], "%s%s: %s%s: %s%s %s%s%s%s" % (_label(x["tag"], lang), serves, "" if x["old"] else t["new_device"] + ", ", t["out"], was, t["now"], t["o_" + x["new"]], via, doubt(lambda s: t["o_" + s]), tail)
-    if key == "new_items": return x["new"] == "closed" or x["kind"] in POSITIVE or (x["new"] == "none" and x["kind"] not in MACHINE), "%s%s: %s; %s%s%s" % (x["tag"], side, t["new_item"], say_state(x["new"]), via, tail)
+    if key == "new_items": return "closed" in (x["new"], x["if_unconfirmed_is_wrong"]) or x["kind"] in POSITIVE or (x["new"] == "none" and x["kind"] not in MACHINE), "%s%s: %s; %s%s%s" % (x["tag"], side, t["new_item"], say_state(x["new"]), via, doubt(say_state) + tail)
     if key == "isolation":
         parts = ["%s: %s" % (t[k], listed(x[f])) for k, f in (("add", "add"), ("drop", "drop"), ("gap", "open_new"), ("closedgap", "open_gone")) if x[f]]
         return x["worse"], "%s: %s%s" % (x["tag"], "; ".join(parts + [t["re"]] * x["recheck"] + [t["blind"]] * x["blind_lost"]), tail)
