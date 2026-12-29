@@ -38,6 +38,7 @@ class Net:
             self.adj[e["a"]].append((e["b"], True if d else None, e))
             self.adj[e["b"]].append((e["a"], False if d else None, e))
         self.tag, self.same_tag, self._ends, self._names = {}, collections.defaultdict(list), {}, {}
+        self.paired_tags = {}
         for i, n in self.n.items():
             if not n["tag"]: continue
             self.tag.setdefault(n["tag"], i)
@@ -121,34 +122,51 @@ class Net:
             return any(self.n[i]["role"] == "relief" and forward is not False for (i, forward, _), _ in self._walk(start, conns, wall))
         return [v for v in front if v not in way["valves"] and opens(v)]
 
-    def near(self, start, conns, confirmed=False):
-        """{relief device: best way} for every device reached without passing through another item."""
+    def near(self, start, conns, confirmed=False, *, direct=True):
+        """Best way to each device, stopping at other equipment by default."""
         ways = {}
-        for (i, forward, _), found in self._walk(start, conns, lambda i, came, x: self.n[i]["role"] != "equipment" and self.through(i, came, x), confirmed):
+        def through(i, came, x):
+            return (not direct or self.n[i]["role"] != "equipment") and self.through(i, came, x)
+        for (i, forward, _), found in self._walk(start, conns, through, confirmed):
             if self.n[i]["role"] == "relief" and forward is not False and i not in ways: ways[i] = self._way(i, found)
         return ways
 
     def discharge(self, device, confirmed=False):
         """Best way out of a relief device: to an item, a boundary, or a pipe that leaves the drawing. A flare header or knockout
         drum is not the end: the way goes on from its outlet. `stops`: no outlet of the last header or drum is drawn."""
-        return self._way_out(device, (device,), confirmed)
-
-    def _way_out(self, start, seen, confirmed):
         def through(i, came, x):
             if self.n[i]["role"] == "relief": return came[1] is not False and x[1] is not False     # rupture disc ahead of a relief valve
             return self.n[i]["role"] != "equipment" and self.through(i, came, x)
-        for (i, forward, _), found in self._walk(start, [x for x in self.adj[start] if x[1] is not False], through, confirmed):
-            n = self.n[i]
-            if forward is False or i in seen or not (n["role"] in ("equipment", "boundary") or self.loose(i)): continue     # against the flow is no way out
-            if confirmed and self.loose(i): continue
-            if len(seen) > 1 and n["kind"] in MACHINE: continue                                    # the liquid pump of a knockout drum
-            way = self._way(i, found)
-            way["ok"] = way["ok"] and not self.loose(i)
-            if n["kind"] not in COLLECTOR: return way
-            on = self._way_out(i, seen + (i,), confirmed)
-            if on["state"] == "none": return {**way, "stops": True}
-            return {**on, "state": max(way["state"], on["state"], key=RANK.get), "valves": way["valves"] + on["valves"], "shut": way["shut"] + on["shut"], "ok": way["ok"] and on["ok"]}
-        return dict(NO_PATH)
+
+        # Rank complete routes, expanding each collector at its cheapest arrival.
+        serial, seen, stopped = itertools.count(), set(), None
+        queue = [((0, 0, False), next(serial), device, None)]
+        while queue:
+            _, _, start, prefix = heapq.heappop(queue)
+            if start in seen: continue
+            if prefix and self.n[start]["kind"] not in COLLECTOR: return prefix
+            seen.add(start)
+            onward = False
+            outlets = [x for x in self.adj[start] if x[1] is not False]
+            for (i, forward, _), found in self._walk(start, outlets, through, confirmed):
+                n = self.n[i]
+                if forward is False or not (n["role"] in ("equipment", "boundary") or self.loose(i)): continue
+                if confirmed and self.loose(i): continue
+                if prefix and n["kind"] in MACHINE: continue  # liquid pump of a knockout drum
+                onward = True
+                if i in seen: continue
+                way = self._way(i, found)
+                way["ok"] = way["ok"] and not self.loose(i)
+                if prefix:
+                    way["valves"] = prefix["valves"] + way["valves"]
+                    way["shut"] += prefix["shut"]
+                    way["ok"] = prefix["ok"] and way["ok"]
+                    way["state"] = max(prefix["state"], way["state"], key=RANK.get)
+                cost = way["shut"], len(way["valves"]), not way["ok"]
+                heapq.heappush(queue, (cost, next(serial), i, way))
+            if prefix and not onward and stopped is None:
+                stopped = {**prefix, "stops": True}
+        return stopped or dict(NO_PATH)
 
     def isolation(self, start):
         """First manual valve on every branch from an item, plus the branches that reach something else with no manual valve."""
@@ -332,7 +350,9 @@ class Net:
 
     def lines(self, i): return {x[2]["line"] for x in self.adj[i] if x[2].get("line")}
 
-    def key(self, i): return ("tag", self.n[i]["tag"]) if self.n[i]["tag"] else (self.n[i]["kind"], self.ends(i))
+    def key(self, i):
+        tag = self.paired_tags.get(i, self.n[i]["tag"])
+        return ("tag", tag) if tag else (self.n[i]["kind"], self.ends(i))
 
     def untagged(self): return [i for i, n in self.n.items() if not n["tag"] and n["role"] in FITTINGS]
 
@@ -393,13 +413,16 @@ def _pair_repeated_tags(a, b):
         names = itertools.chain([t], (x for x in ("%s (%d)" % (t, k) for k in itertools.count(2)) if x not in printed))
         for k, ((i, j), name) in enumerate(zip(rows, names), 1):
             for net, x in ((a, i), (b, j)):
-                if x is not None: net.tag[name] = x
+                if x is not None:
+                    net.tag[name] = x
+                    net.paired_tags[x] = name
                 elif k == 1: net.tag.pop(t, None)
 
 
 class _Comparison:
     def __init__(self, ga, gb):
         self.a, self.b = Net(ga), Net(gb)
+        self.multiple_devices = sum(n["role"] == "relief" for n in self.a.n.values()) > 1
         self.off = ga.get("off_pipe") or set(), gb.get("off_pipe") or set()
         self.out = {k: [] for k in ("relief", "discharge", "new_items", "trapped", "isolation", "structure", "not_checked")}
         self.out["warnings"] = {"old": self.a.warnings, "new": self.b.warnings}
@@ -570,6 +593,7 @@ class _Comparison:
             i, j = a.tag[x], b.tag[y]
             if a.n[i]["role"] != "equipment" or b.n[j]["role"] != "equipment": continue
             sa, sb = a.sides(i), b.sides(j)
+            if not sa and a.n[i]["kind"] in VESSEL: sa = {"": []}
             why = a.unclear_sides(i) or b.unclear_sides(j)
             if why: self.out["not_checked"].append({"tag": y, "why": why})
             for s, t in self.side_pairs(i, j, sa, sb): self.relief(y, i, j, s, t, sa[s], None if t is None else sb[t])
@@ -583,7 +607,7 @@ class _Comparison:
                 doubt = self.doubt(y, "unconfirmed_path", None, q, None, lambda: b.relief(j, conns, True))
                 if doubt or q["state"] != "open":
                     self.out["new_items"].append({"tag": y, "kind": b.n[j]["kind"], "side": s, "new": q["state"], "valves": [label(b, v) for v in q["valves"]], "new_device": label(b, q["device"]),
-                                                  "if_unconfirmed_is_wrong": doubt, "sure": q["ok"], "marks": {"old": [], "new": _marks(j, q)}})
+                                                  "if_unconfirmed_is_wrong": doubt, "sure": b.n[j]["ok"] and q["ok"], "marks": {"old": [], "new": _marks(j, q)}})
         self.out["relief"].sort(key=lambda r: (r["far"], not r["worse"], -RANK[r["new"]], r["tag"], r["side"]))
         self.out["isolation"].sort(key=lambda r: (not r["worse"], r["tag"]))
 
@@ -597,12 +621,26 @@ class _Comparison:
         others, near = [], [collections.defaultdict(list), collections.defaultdict(list)]
         for side, net, start, conns in ((0, a, i, old), (1, b, j, new or [])):
             for dev, way in net.near(start, conns).items(): near[side][self.device_key(side, dev)].append(way)
+        certain = a.n[i]["ok"] and b.n[j]["ok"] and p["ok"] and q["ok"]
         for k, ways in near[0].items():
             rank = lambda w: (RANK[w["state"]], w["shut"])
             for w, v in itertools.zip_longest(sorted(ways, key=rank), sorted(near[1].get(k, ()), key=rank)[:len(ways)], fillvalue=NO_PATH):
                 if rank(v) > rank(w) and not (d > 0 and w["device"] == p["device"]):
+                    certain = certain and w["ok"] and v["ok"]
                     others.append({"device": label(a, w["device"]), "old": w["state"], "new": v["state"], "valves": [label(b, x) for x in v["valves"]],
                                    "marks": ([w["device"]], v["valves"] + [x for x in [v["device"]] if x])})
+        # A spare can also be reached through a vessel or a named exchanger side.
+        if self.multiple_devices and p["device"] is not None:
+            before = a.near(i, old, direct=False)
+            if len(before) > 1 and len(before) > sum(map(len, near[0].values())):
+                remaining = collections.Counter(b.key(dev) for dev in b.near(j, new or [], direct=False))
+                for dev, way in before.items():
+                    key = self.device_key(0, dev)
+                    remaining[key] -= 1
+                    if remaining[key] >= 0 or key in near[0] or (d > 0 and dev == p["device"]): continue
+                    certain = certain and way["ok"]
+                    others.append({"device": label(a, dev), "old": way["state"], "new": "none", "valves": [],
+                                   "indirect": True, "marks": ([dev], [])})
         # a way that holds only if an unconfirmed reading is right must not hide a confirmed valve: first the best way, then the other devices
         doubt = self.doubt(tag, "unconfirmed_path", p, q, lambda: a.relief(i, old, True), lambda: b.relief(j, new, True)) if new and (d <= 0 or q["state"] == "blockable") else None
         if new and not doubt and any(not w["ok"] for ways in near[1].values() for w in ways):
@@ -622,7 +660,7 @@ class _Comparison:
             "tag": tag, "side": t or s, "worse": d > 0 or (d == 0 and more > 0) or bool(others or doubt), "old": p["state"], "new": q["state"],
             "old_device": label(a, p["device"]), "new_device": label(b, q["device"]), "same_device": None in (p["device"], q["device"]) or self.device_key(0, p["device"]) == self.device_key(1, q["device"]),
             "valves": [label(b, v) for v in q["valves"]], "also_closed": [label(b, v) for v in also], "others": [{k: v for k, v in o.items() if k != "marks"} for o in others], "if_unconfirmed_is_wrong": doubt,
-            "side_gone": new is None, "far": far, "sure": p["ok"] and q["ok"],
+            "side_gone": new is None, "far": far, "sure": certain,
             "marks": {"old": _unique(_marks(i, p) + [x for o in others for x in o["marks"][0]]), "new": _unique(_marks(j, q) + also + [x for o in others for x in o["marks"][1]])}})
 
     def doubt(self, tag, why, p, q, old, new):
@@ -646,14 +684,21 @@ class _Comparison:
         again = not (drop or add) and (any(k in ka for k in self.valves_gone) or any(k in kb for k in self.valves_came))
         blinds = lambda net, ids, keys: {k: v for v, k in zip(ids, keys) if net.n[v]["kind"] in BLIND}
         was, now = blinds(a, va, ka), blinds(b, vb, kb)
-        swapped = [k for k in was if k in kb and k not in now]                          # same tag, no longer a blind
-        weaker = bool(swapped) or bool(drop and add) and len(now) < len(was)
+        swapped = [k for k in was if k[0] == "tag" and k[1] in b.tag
+                   and b.n[b.tag[k[1]]]["role"] in CLOSABLE and b.n[b.tag[k[1]]]["kind"] not in BLIND]
+        # A powered replacement is never in the list of first manual valves.
+        replacements = [b.tag[k[1]] for k in swapped]
+        lost_places = {k[1] for k in drop if k in was and k[0] != "tag"}
+        if lost_places:
+            replacements.extend(v for k in self.valves_came if k[1] in lost_places
+                                for v in self.at(1, k) if b.n[v]["role"] == "powered")
+        weaker = bool(replacements) or bool(drop and add) and len(now) < len(was)
         if not (drop or add or opened or closed or again or weaker): return
         self.out["isolation"].append({
             "tag": tag, "drop": [text(k, self.line(0, k)) for k in drop], "add": [text(k, self.line(1, k)) for k in add], "open_new": opened, "open_gone": closed,
-            "recheck": bool(again) and not opened and not closed, "blind_lost": weaker, "worse": bool(opened) or weaker, "sure": oa and ob,
+            "recheck": bool(again) and not opened and not closed, "blind_lost": weaker, "worse": bool(opened) or weaker, "sure": oa and ob and a.n[i]["ok"] and b.n[j]["ok"],
             "marks": {"old": _unique([i] + [v for k in drop + swapped for v in self.at(0, k) if v in va] + [v for v in ga if self.renamed.get(a.name(v), a.name(v)) in closed]),
-                      "new": _unique([j] + [v for k in add + swapped for v in self.at(1, k) if v in vb] + [v for v in gb if b.name(v) in opened])}})
+                      "new": _unique([j] + [v for k in add for v in self.at(1, k) if v in vb] + replacements + [v for v in gb if b.name(v) in opened])}})
 
     def devices(self):
         a, b = self.a, self.b
@@ -666,7 +711,8 @@ class _Comparison:
             was, now = sorted(old.get(k, ()), key=rank), sorted(new[k], key=rank)
             for (i, p), (j, q) in zip(was, now):
                 if q.get("stops") and not p.get("stops"): q = {**NO_PATH, "ok": q["ok"]}        # the way on from the header or drum is gone
-                doubt = None if RANK[q["state"]] > RANK[p["state"]] else self.doubt(text(k, sorted(b.lines(j))), "unconfirmed_out", p, q, lambda: a.discharge(i, True), lambda: b.discharge(j, True))
+                if p.get("stops") and not q.get("stops"): p = {**NO_PATH, "ok": p["ok"]}
+                doubt = self.doubt(text(k, sorted(b.lines(j))), "unconfirmed_out", p, q, lambda: a.discharge(i, True), lambda: b.discharge(j, True))
                 if doubt or rank((i, p)) != rank((j, q)): self.out["discharge"].append(self.way_out(k, p, q, i, j, doubt))
             for j, q in now[len(was):]:
                 doubt = self.doubt(text(k, sorted(b.lines(j))), "unconfirmed_out", None, q, None, lambda: b.discharge(j, True))
@@ -748,7 +794,7 @@ class _Comparison:
         serves = sorted({self.b.name(e) for e, n in self.b.n.items() if n["role"] == "equipment" and j in self.b.near(e, self.b.adj[e])})
         return {"tag": text(k, sorted(self.b.lines(j))), "serves": serves, "worse": bool(doubt) and (p is not None or doubt == "closed") or q["state"] == "closed" and (p is None or p["state"] == "none") or p is not None and rank(q) > rank(p),
                 "old": p and p["state"], "new": q["state"], "if_unconfirmed_is_wrong": doubt, "valves": [label(self.b, v) for v in q["valves"]],
-                "sure": q["ok"] and (p is None or p["ok"]), "marks": {"old": [i, *p["valves"]] if p else [], "new": [j, *q["valves"]]}}
+                "sure": self.b.n[j]["ok"] and q["ok"] and (p is None or self.a.n[i]["ok"] and p["ok"]), "marks": {"old": [i, *p["valves"]] if p else [], "new": [j, *q["valves"]]}}
 
 
 def _unique(xs): return list(dict.fromkeys(xs))

@@ -9,6 +9,7 @@ from .graph import MACHINE, POSITIVE, role
 
 T = {
     "en": {
+        "indirect": "{}: path before {}, now {}",
         "title": "P&ID revision check", "relief": "Relief paths to check", "iso": "Isolation points to check", "str": "What changed on the drawing", "no": "Not checked",
         "none": "Nothing found.",
         "note": "Draft for an engineer to check. Topology read from the two drawings only: no relief sizing, no field valve positions, no electrical or other energy sources. An empty list is not a clearance.",
@@ -29,6 +30,7 @@ T = {
                 "nothing_in_common": "the two drawings have no equipment in common: relief paths and isolation points were not compared",
                 "trapped_unsure": "piping between these can now be shut in, unless the unconfirmed relief device or line on it is real"}},
     "vi": {
+        "indirect": "{}: đường trước {}, nay {}",
         "title": "Soát hai phiên bản P&ID", "relief": "Đường tới van an toàn cần kiểm", "iso": "Điểm cô lập cần kiểm", "str": "Thay đổi trên bản vẽ", "no": "Chưa kiểm được",
         "none": "Không thấy mục nào.",
         "note": "Bản nháp để kỹ sư kiểm. Chỉ dựa vào đường nối đọc từ hai bản vẽ: không tính cỡ van an toàn, không biết vị trí van ngoài hiện trường, không xét điện và nguồn năng lượng khác. Danh sách trống không có nghĩa là an toàn.",
@@ -91,7 +93,10 @@ def row(key, x, lang="en"):
         if x.get("also_closed"): parts.append("%s: %s" % (t["also"], listed(x["also_closed"])))
         if x["side_gone"]: parts.append(t["side_gone"])
         if not x["same_device"]: parts.append(t["device"].format(_label(x["old_device"], lang), _label(x["new_device"], lang)))
-        for o, n in collections.Counter((o["device"], o["old"], o["new"], listed(o["valves"]), "other_sure" if o.get("confirmed_only") else "other") for o in x["others"]).items():
+        def wording(o):
+            if o.get("indirect"): return "indirect"
+            return "other_sure" if o.get("confirmed_only") else "other"
+        for o, n in collections.Counter((o["device"], o["old"], o["new"], listed(o["valves"]), wording(o)) for o in x["others"]).items():
             parts.append(("%d × " % n if n > 1 else "") + t[o[4]].format(_label(o[0], lang), t["s_" + o[1]], t["s_more" if o[1] == o[2] else "s_" + o[2]]) + (" (%s)" % o[3] if o[3] else ""))
         return x["worse"], "%s%s: %s%s%s" % (x["tag"], side, "; ".join(parts), doubt(say_state), tail)
     if key == "discharge":
@@ -128,6 +133,7 @@ def lines(r, lang="en", limit=MAX_WARNINGS):
             for head, worse in (("far_gone", True), ("far_worse", True), ("far", False)):
                 tags = {x["tag"] for x in far if (head == "far_gone") == (x["new"] == "none") and x["worse"] == worse}
                 if tags: rows.append((worse, "%s: %s" % (t[head], ", ".join(sorted(tags)))))
+        rows.sort(key=lambda pair: not pair[0])
         out.append((t[name], [(u, ("%d × " % n if n > 1 else "") + x) for (u, x), n in collections.Counter(rows).items()] or [(False, t["none"])]))
     return out + notes(r, lang, limit)
 

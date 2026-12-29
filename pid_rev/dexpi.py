@@ -132,6 +132,8 @@ CLASS_MAP = {
     "ScrubbingSeparator": ("scrubber", "equipment", False),
     "Scrubber": ("scrubber", "equipment", False),
     "Header": ("header", "equipment", False),
+    "FlareHeader": ("flare_header", "equipment", False),
+    "KnockoutDrum": ("knockout_drum", "equipment", False),
     # Equipment - machines (suction / discharge split in compare.py)
     "Pump": ("pump", "equipment", False),
     "EjectorPump": ("pump", "equipment", False),

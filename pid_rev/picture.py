@@ -338,12 +338,12 @@ def picture_html(result, old_path, new_path, old_pages, new_pages, lang="en"):
     finding_n = 0
 
     for _, sec_id, heading in sections:
-        items = findings[sec_id]
+        items = [(item, row(key, item, lang)) for key, item in findings[sec_id]]
+        items.sort(key=lambda pair: not pair[1][0])
         nav_links.append(f'<a href="#{sec_id}">{escape(heading)} ({len(items)})</a>')
         cards = []
-        for key, item in items:
+        for item, (urgent, text) in items:
             finding_n += 1
-            urgent, text = row(key, item, lang)
             marks_in = item.get("marks") or {}
             ids_by = {"old": _dedupe(marks_in.get("old")), "new": _dedupe(marks_in.get("new"))}
             nums = _pair_numbers(ids_by["old"], ids_by["new"], idxs["old"], idxs["new"])

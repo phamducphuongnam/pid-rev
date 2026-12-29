@@ -94,7 +94,7 @@ def fill_service(nodes, edges):
 def read_pidkg(g):
     nodes, edges, warnings = {}, [], []
     keep = {"Equipment", "PipeSegment", "Component", "Instrument", "OffPageConnector", "Boundary"}
-    service = {n["id"]: (n.get("attributes") or {}).get("service") for n in g["nodes"]}
+    service = {n["id"]: ((n.get("attributes") or {}).get("service") or "").strip() or None for n in g["nodes"]}
     flow = [e for e in g["edges"] if e["type"] == "FLOWS_TO"]
     used = {x for e in flow for x in (e["source"], e["target"])}
     for i in g.get("issues") or []:
